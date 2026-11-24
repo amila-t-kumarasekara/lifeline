@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "vite-plugin-pwa/client"],
+    "paths": { "@lifeline/shared": ["../shared/index.ts"] }
+  },
+  "include": ["src", "../shared/**/*.ts"],
+  "exclude": ["../shared/tests/**", "../shared/tools/**", "../shared/node_modules"]
+}

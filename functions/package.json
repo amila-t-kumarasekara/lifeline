@@ -1,0 +1,24 @@
+{
+  "name": "@lifeline/functions",
+  "version": "0.1.0",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "build": "tsc -p . --noEmit && esbuild src/index.ts --bundle --platform=node --target=node22 --format=cjs --outfile=lib/index.js --external:firebase-admin --external:firebase-functions --external:@google/genai --external:@turf/turf --external:geofire-common --loader:.json=json --loader:.geojson=json",
+    "test": "vitest run",
+    "serve": "npm run build && firebase emulators:start --only functions,firestore,auth"
+  },
+  "dependencies": {
+    "@google/genai": "^1.30.0",
+    "@turf/turf": "^7.2.0",
+    "firebase-admin": "^14.5.0",
+    "firebase-functions": "^7.0.0",
+    "geofire-common": "^6.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "@types/node": "^22.0.0",
+    "vitest": "^4.0.0"
+  }
+}

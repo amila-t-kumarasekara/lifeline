@@ -1,0 +1,77 @@
+{
+  "source": "Adapted from public cyclone/flood preparedness advice (national disaster management centres, IFRC/Red Cross public guidance). Sinhala and Tamil drafts must be reviewed by native speakers before real use.",
+  "cards": [
+    {
+      "id": "prep_bag", "when": ["WATCH", "WARNING"], "icon": "bag",
+      "en": { "title": "Pack a go-bag", "text": "Pack water, food for 3 days, medicines, ID documents in a plastic bag, a torch, and a charged phone and power bank." },
+      "si": { "title": "හදිසි බෑගයක් සූදානම් කරන්න", "text": "වතුර, දින 3කට ආහාර, බෙහෙත්, හැඳුනුම්පත් ප්ලාස්ටික් බෑගයක, විදුලි පන්දමක් සහ චාජ් කළ දුරකථනයක් ගන්න." },
+      "ta": { "title": "அவசரப் பையைத் தயார் செய்யுங்கள்", "text": "தண்ணீர், 3 நாள் உணவு, மருந்துகள், அடையாள ஆவணங்களை பிளாஸ்டிக் பையில், டார்ச், சார்ஜ் செய்த தொலைபேசி எடுத்துக்கொள்ளுங்கள்." }
+    },
+    {
+      "id": "secure_home", "when": ["WATCH"], "icon": "home",
+      "en": { "title": "Secure your home", "text": "Bring in loose objects, close shutters, and move valuables and electrical items to a high place." },
+      "si": { "title": "නිවස ආරක්ෂා කරන්න", "text": "ලිහිල් බඩු ඇතුළට ගන්න, ජනෙල් වසන්න, වටිනා බඩු සහ විදුලි උපකරණ උස් තැනකට දමන්න." },
+      "ta": { "title": "வீட்டைப் பாதுகாக்கவும்", "text": "தளர்வான பொருட்களை உள்ளே எடுங்கள், ஜன்னல்களை மூடுங்கள், மதிப்புள்ள பொருட்களை உயரமான இடத்தில் வையுங்கள்." }
+    },
+    {
+      "id": "leave_early", "when": ["WARNING", "DANGER"], "icon": "walk",
+      "en": { "title": "Leave early", "text": "Go to the shelter before the leave-by time. Roads flood quickly and rescue is harder after the storm arrives." },
+      "si": { "title": "කලින් පිටත් වන්න", "text": "පිටත්විය යුතු වේලාවට පෙර ආරක්ෂිත මධ්‍යස්ථානයට යන්න. කුණාටුව පැමිණි පසු මාර්ග ඉක්මනින් ජලයෙන් යට වේ." },
+      "ta": { "title": "முன்கூட்டியே புறப்படுங்கள்", "text": "புறப்பட வேண்டிய நேரத்திற்கு முன் தங்குமிடத்திற்குச் செல்லுங்கள். புயல் வந்த பின் சாலைகள் விரைவில் வெள்ளத்தில் மூழ்கும்." }
+    },
+    {
+      "id": "help_vulnerable", "when": ["WARNING", "DANGER"], "icon": "wheelchair",
+      "en": { "title": "Move vulnerable people first", "text": "Help elderly people, children and anyone who cannot walk to leave first. Bring their medicines and walking aids." },
+      "si": { "title": "අවදානම් පුද්ගලයින් මුලින් ගෙන යන්න", "text": "වැඩිහිටියන්, දරුවන් සහ ඇවිදීමට අපහසු අය මුලින්ම පිටත් කරන්න. ඔවුන්ගේ බෙහෙත් රැගෙන යන්න." },
+      "ta": { "title": "பாதிக்கப்படக்கூடியவர்களை முதலில் நகர்த்துங்கள்", "text": "முதியவர்கள், குழந்தைகள், நடக்க முடியாதவர்களை முதலில் வெளியேற்றுங்கள். அவர்களின் மருந்துகளை எடுத்துச் செல்லுங்கள்." }
+    },
+    {
+      "id": "no_flood_walk", "when": ["WARNING", "DANGER", "SOS"], "icon": "water",
+      "en": { "title": "Avoid flood water", "text": "Do not walk or drive through moving water. Knee-deep water can knock you over; 30 cm can move a car." },
+      "si": { "title": "ගංවතුරෙන් ඈත් වන්න", "text": "ගලා යන ජලය හරහා ඇවිදීම හෝ රිය පැදවීම නොකරන්න. දණහිස තරම් ජලයට ඔබව පෙරළිය හැක." },
+      "ta": { "title": "வெள்ள நீரைத் தவிர்க்கவும்", "text": "ஓடும் நீரில் நடக்கவோ வாகனம் ஓட்டவோ வேண்டாம். முழங்கால் அளவு நீர் உங்களைத் தள்ளிவிடும்." }
+    },
+    {
+      "id": "power_off", "when": ["WARNING", "DANGER"], "icon": "power",
+      "en": { "title": "Switch off power and gas", "text": "Turn off electricity at the main switch and close gas cylinders before you leave or if water enters the house." },
+      "si": { "title": "විදුලිය සහ ගෑස් වසන්න", "text": "පිටත්වීමට පෙර හෝ ජලය නිවසට ඇතුළු වුවහොත් ප්‍රධාන ස්විචයෙන් විදුලිය සහ ගෑස් සිලින්ඩර වසන්න." },
+      "ta": { "title": "மின்சாரம், எரிவாயுவை அணையுங்கள்", "text": "வெளியேறும் முன் அல்லது வீட்டினுள் நீர் வந்தால் பிரதான சுவிட்சில் மின்சாரத்தையும் எரிவாயு சிலிண்டரையும் மூடுங்கள்." }
+    },
+    {
+      "id": "go_high", "when": ["DANGER", "SOS"], "icon": "roof",
+      "en": { "title": "Get to the highest safe place", "text": "If you cannot leave, go to the highest floor or a strong roof. Do not enter a closed attic without a way out." },
+      "si": { "title": "උසම ආරක්ෂිත තැනට යන්න", "text": "පිටත් විය නොහැකි නම් ඉහළම මහලට හෝ ශක්තිමත් වහලයට යන්න. පිටවීමේ මගක් නැති අට්ටාලයකට නොයන්න." },
+      "ta": { "title": "மிக உயரமான பாதுகாப்பான இடத்திற்குச் செல்லுங்கள்", "text": "வெளியேற முடியாவிட்டால் மேல் மாடி அல்லது உறுதியான கூரைக்குச் செல்லுங்கள். வெளியேற வழியில்லாத பரணுக்குச் செல்ல வேண்டாம்." }
+    },
+    {
+      "id": "landslide_signs", "when": ["WARNING", "DANGER"], "icon": "landslide",
+      "en": { "title": "Watch for landslide signs", "text": "Cracks in walls or ground, tilting trees, muddy springs or rumbling sounds mean leave the slope immediately." },
+      "si": { "title": "නාය යෑමේ ලකුණු ගැන සැලකිලිමත් වන්න", "text": "බිත්ති හෝ බිමේ ඉරිතැලීම්, ඇල වන ගස්, මඩ උල්පත් හෝ ගොරවන ශබ්ද ඇසුනහොත් වහාම බෑවුමෙන් ඉවත් වන්න." },
+      "ta": { "title": "நிலச்சரிவு அறிகுறிகளைக் கவனியுங்கள்", "text": "சுவர் அல்லது நிலத்தில் விரிசல், சாயும் மரங்கள், சேற்று ஊற்றுகள், உறுமல் சத்தம் இருந்தால் உடனே சரிவிலிருந்து வெளியேறுங்கள்." }
+    },
+    {
+      "id": "signal_rescue", "when": ["SOS", "WAITING"], "icon": "torch",
+      "en": { "title": "Make yourself visible", "text": "Use a torch, phone light or bright cloth to signal rescuers. Stay together and keep children close." },
+      "si": { "title": "ඔබව පෙනෙන්නට සලස්වන්න", "text": "බේරාගන්නන්ට සංඥා කිරීමට විදුලි පන්දමක්, දුරකථන ආලෝකය හෝ දීප්තිමත් රෙද්දක් භාවිතා කරන්න. එකට සිටින්න." },
+      "ta": { "title": "மீட்பவர்களுக்குத் தெரியும்படி இருங்கள்", "text": "டார்ச், தொலைபேசி வெளிச்சம் அல்லது பளிச்சென்ற துணியால் சமிக்ஞை செய்யுங்கள். ஒன்றாக இருங்கள்." }
+    },
+    {
+      "id": "save_battery", "when": ["SOS", "WAITING", "DANGER"], "icon": "battery",
+      "en": { "title": "Save your battery", "text": "Turn on battery saver, lower brightness and close other apps. Your help request will send itself when signal returns." },
+      "si": { "title": "බැටරිය ඉතිරි කරන්න", "text": "බැටරි ඉතිරි කිරීම සක්‍රිය කරන්න, දීප්තිය අඩු කරන්න. සංඥා ලැබුණු විට ඔබගේ ඉල්ලීම ස්වයංක්‍රීයව යවනු ලැබේ." },
+      "ta": { "title": "பேட்டரியைச் சேமியுங்கள்", "text": "பேட்டரி சேமிப்பை இயக்குங்கள், ஒளிர்வைக் குறையுங்கள். சிக்னல் வந்ததும் உங்கள் உதவிக் கோரிக்கை தானாக அனுப்பப்படும்." }
+    },
+    {
+      "id": "first_aid", "when": ["SOS", "WAITING"], "icon": "bandage",
+      "en": { "title": "Basic first aid", "text": "Press firmly on bleeding wounds with clean cloth. Keep injured people warm and dry. Do not move someone with a neck or back injury." },
+      "si": { "title": "මූලික ප්‍රථමාධාර", "text": "ලේ ගලන තුවාල මත පිරිසිදු රෙද්දකින් තදින් තද කරන්න. තුවාලකරුවන් උණුසුම්ව තබන්න. බෙල්ල හෝ කොඳු ඇට පෙළ තුවාල වූ අය චලනය නොකරන්න." },
+      "ta": { "title": "அடிப்படை முதலுதவி", "text": "இரத்தம் வரும் காயத்தில் சுத்தமான துணியால் அழுத்துங்கள். காயமடைந்தவர்களை வெப்பமாக வையுங்கள். கழுத்து அல்லது முதுகு காயம் உள்ளவரை நகர்த்த வேண்டாம்." }
+    },
+    {
+      "id": "safe_water", "when": ["WAITING"], "icon": "cup",
+      "en": { "title": "Drink safe water only", "text": "Flood water is contaminated. Drink bottled or boiled water and wash hands before eating." },
+      "si": { "title": "ආරක්ෂිත ජලය පමණක් බොන්න", "text": "ගංවතුර ජලය දූෂිතයි. බෝතල් කළ හෝ උතුරා නිවූ ජලය බොන්න, කෑමට පෙර අත් සෝදන්න." },
+      "ta": { "title": "பாதுகாப்பான நீரை மட்டும் குடியுங்கள்", "text": "வெள்ள நீர் மாசுபட்டது. போத்தல் அல்லது கொதிக்க வைத்த நீரைக் குடியுங்கள், சாப்பிடும் முன் கைகளைக் கழுவுங்கள்." }
+    }
+  ]
+}

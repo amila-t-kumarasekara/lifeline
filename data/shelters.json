@@ -1,0 +1,21 @@
+{
+  "honesty": "Illustrative shelter list for the demo (real place names, approximate coordinates, invented capacities).",
+  "shelters": [
+    { "id": "kelaniya-raja-mv", "name": "Kelaniya Rajamaha Vidyalaya", "nameSi": "කැලණිය රජමහා විද්‍යාලය", "nameTa": "களனி ராஜமஹா வித்தியாலயம்", "lat": 6.9580, "lng": 79.9230, "capacity": 600 },
+    { "id": "kolonnawa-mv", "name": "Kolonnawa Maha Vidyalaya", "nameSi": "කොලොන්නාව මහා විද්‍යාලය", "nameTa": "கொலன்னாவ மகா வித்தியாலயம்", "lat": 6.9330, "lng": 79.8960, "capacity": 450 },
+    { "id": "wellampitiya-cc", "name": "Wellampitiya Community Hall", "nameSi": "වෙල්ලම්පිටිය ප්‍රජා ශාලාව", "nameTa": "வெல்லம்பிட்டிய சமூக மண்டபம்", "lat": 6.9395, "lng": 79.8905, "capacity": 300 },
+    { "id": "kaduwela-hall", "name": "Kaduwela Town Hall", "nameSi": "කඩුවෙල නගර ශාලාව", "nameTa": "கடுவெல நகர மண்டபம்", "lat": 6.9330, "lng": 79.9840, "capacity": 400 },
+    { "id": "gampaha-bandaranayake", "name": "Bandaranayake College Gampaha", "nameSi": "බණ්ඩාරනායක විද්‍යාලය ගම්පහ", "nameTa": "பண்டாரநாயக்க கல்லூரி கம்பஹா", "lat": 7.0890, "lng": 79.9970, "capacity": 800 },
+    { "id": "ja-ela-mv", "name": "Ja-Ela Maha Vidyalaya", "nameSi": "ජා-ඇල මහා විද්‍යාලය", "nameTa": "ஜா-எல மகா வித்தியாலயம்", "lat": 7.0750, "lng": 79.8920, "capacity": 350 },
+    { "id": "colombo-town-hall", "name": "Colombo Town Hall", "nameSi": "කොළඹ නගර ශාලාව", "nameTa": "கொழும்பு நகர மண்டபம்", "lat": 6.9157, "lng": 79.8636, "capacity": 900 },
+    { "id": "negombo-st-marys", "name": "St Mary's College Negombo", "nameSi": "ශාන්ත මරියා විද්‍යාලය මීගමුව", "nameTa": "புனித மரியாள் கல்லூரி நீர்கொழும்பு", "lat": 7.2080, "lng": 79.8400, "capacity": 500 },
+    { "id": "kandy-dharmaraja", "name": "Dharmaraja College Kandy", "nameSi": "ධර්මරාජ විද්‍යාලය මහනුවර", "nameTa": "தர்மராஜ கல்லூரி கண்டி", "lat": 7.2930, "lng": 80.6350, "capacity": 700 },
+    { "id": "peradeniya-hall", "name": "Peradeniya Community Centre", "nameSi": "පේරාදෙණිය ප්‍රජා මධ්‍යස්ථානය", "nameTa": "பேராதனை சமூக நிலையம்", "lat": 7.2600, "lng": 80.5970, "capacity": 300 },
+    { "id": "matale-central", "name": "Matale Central College", "nameSi": "මාතලේ මධ්‍ය විද්‍යාලය", "nameTa": "மாத்தளை மத்திய கல்லூரி", "lat": 7.4700, "lng": 80.6230, "capacity": 400 },
+    { "id": "badulla-hall", "name": "Badulla Town Hall", "nameSi": "බදුල්ල නගර ශාලාව", "nameTa": "பதுளை நகர மண்டபம்", "lat": 6.9900, "lng": 81.0560, "capacity": 450 },
+    { "id": "batticaloa-st-michaels", "name": "St Michael's College Batticaloa", "nameSi": "ශාන්ත මයිකල් විද්‍යාලය මඩකලපුව", "nameTa": "புனித மைக்கேல் கல்லூரி மட்டக்களப்பு", "lat": 7.7170, "lng": 81.7000, "capacity": 600 },
+    { "id": "trinco-hindu", "name": "Trincomalee Hindu College", "nameSi": "ත්‍රිකුණාමලය හින්දු විද්‍යාලය", "nameTa": "திருகோணமலை இந்துக் கல்லூரி", "lat": 8.5780, "lng": 81.2300, "capacity": 500 },
+    { "id": "kurunegala-maliyadeva", "name": "Maliyadeva College Kurunegala", "nameSi": "මලියදේව විද්‍යාලය කුරුණෑගල", "nameTa": "மலியதேவ கல்லூரி குருநாகல்", "lat": 7.4860, "lng": 80.3640, "capacity": 700 },
+    { "id": "puttalam-zahira", "name": "Zahira College Puttalam", "nameSi": "සාහිරා විද්‍යාලය පුත්තලම", "nameTa": "ஸாஹிரா கல்லூரி புத்தளம்", "lat": 8.0330, "lng": 79.8280, "capacity": 400 }
+  ]
+}

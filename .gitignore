@@ -1,0 +1,21 @@
+node_modules/
+dist/
+lib/
+.emulator-data/
+*.log
+.env
+.env.local
+.DS_Store
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/google-services.json
+android/.idea/
+*.iml
+# iOS
+ios/build/
+ios/**/xcuserdata/
+ios/**/GoogleService-Info.plist
+ios/DerivedData/

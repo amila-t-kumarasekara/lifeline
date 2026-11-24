@@ -1,0 +1,17 @@
+{
+  "name": "lifeline",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "workspaces": ["shared", "functions", "scripts", "web"],
+  "scripts": {
+    "test": "npm run test -w shared && npm run test -w functions",
+    "build": "npm run build -w functions && npm run build -w web",
+    "emulators": "firebase emulators:start --import=.emulator-data --export-on-exit",
+    "seed": "npm run seed -w scripts",
+    "deploy": "npm run build && firebase deploy"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

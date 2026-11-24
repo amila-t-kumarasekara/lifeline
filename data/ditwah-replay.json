@@ -1,0 +1,18 @@
+{
+  "eventId": "ditwah-replay",
+  "name": "Cyclone Ditwah (replay)",
+  "type": "cyclone",
+  "honesty": "SIMULATED track based on Cyclone Ditwah (Nov 2025). Positions are illustrative, chosen so the replay crosses populated areas; they are not the official best track.",
+  "defaultSpeed": 60,
+  "landfallOffsetH": 12,
+  "damagingRadiusKm": 55,
+  "track": [
+    { "offsetH": 0,  "lat": 6.00, "lng": 83.50, "windKt": 45, "radiusKm": 45 },
+    { "offsetH": 6,  "lat": 6.60, "lng": 82.60, "windKt": 55, "radiusKm": 50 },
+    { "offsetH": 12, "lat": 7.20, "lng": 81.75, "windKt": 60, "radiusKm": 55 },
+    { "offsetH": 18, "lat": 7.40, "lng": 80.90, "windKt": 50, "radiusKm": 55 },
+    { "offsetH": 24, "lat": 7.70, "lng": 80.05, "windKt": 42, "radiusKm": 52 },
+    { "offsetH": 30, "lat": 8.30, "lng": 79.35, "windKt": 35, "radiusKm": 48 },
+    { "offsetH": 36, "lat": 9.00, "lng": 78.80, "windKt": 30, "radiusKm": 42 }
+  ]
+}

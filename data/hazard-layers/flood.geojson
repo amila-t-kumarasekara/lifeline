@@ -1,0 +1,14 @@
+{
+  "type": "FeatureCollection",
+  "honesty": "ILLUSTRATIVE flood-prone areas for the demo, hand-drawn along the lower Kelani and Attanagalu Oya basins. Not an official hazard map.",
+  "features": [
+    { "type": "Feature", "properties": { "id": "flood-kelani-lower", "name": "Lower Kelani (Kolonnawa–Wellampitiya–Kelaniya)", "kind": "flood" },
+      "geometry": { "type": "Polygon", "coordinates": [[[79.868,6.952],[79.880,6.962],[79.900,6.968],[79.920,6.968],[79.940,6.960],[79.955,6.950],[79.950,6.938],[79.930,6.935],[79.910,6.930],[79.893,6.927],[79.876,6.935],[79.868,6.952]]] } },
+    { "type": "Feature", "properties": { "id": "flood-kelani-mid", "name": "Kelani (Kaduwela–Hanwella)", "kind": "flood" },
+      "geometry": { "type": "Polygon", "coordinates": [[[79.955,6.950],[79.975,6.945],[80.000,6.940],[80.040,6.932],[80.080,6.925],[80.085,6.912],[80.040,6.918],[80.000,6.925],[79.970,6.930],[79.950,6.938],[79.955,6.950]]] } },
+    { "type": "Feature", "properties": { "id": "flood-attanagalu", "name": "Attanagalu Oya (Ja-Ela–Gampaha)", "kind": "flood" },
+      "geometry": { "type": "Polygon", "coordinates": [[[79.870,7.060],[79.900,7.080],[79.940,7.090],[79.980,7.095],[80.000,7.080],[79.980,7.065],[79.940,7.060],[79.900,7.050],[79.870,7.060]]] } },
+    { "type": "Feature", "properties": { "id": "flood-batticaloa-lagoon", "name": "Batticaloa lagoon edge", "kind": "flood" },
+      "geometry": { "type": "Polygon", "coordinates": [[[81.660,7.760],[81.700,7.760],[81.730,7.720],[81.740,7.680],[81.710,7.670],[81.680,7.700],[81.660,7.760]]] } }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"], "paths": { "@lifeline/shared": ["../shared/index.ts"], "@lifeline/shared/*": ["../shared/*"] } },
+  "include": ["src/**/*.ts", "test/**/*.ts", "../shared/**/*.ts"],
+  "exclude": ["../shared/tests/**", "../shared/tools/**", "../shared/node_modules"]
+}

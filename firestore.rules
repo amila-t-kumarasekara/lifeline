@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isCoord()  { return signedIn() && request.auth.token.coordinator == true; }
+    function isGateway(){ return signedIn() && request.auth.token.gateway == true; }
+    function isSelf(uid){ return signedIn() && request.auth.uid == uid; }
+
+    // Events, track, zones: written only by Cloud Functions (Admin SDK bypasses rules).
+    match /events/{e}/{doc=**}  { allow read: if signedIn(); allow write: if false; }
+    match /events/{e}           { allow read: if signedIn(); allow write: if false; }
+    match /hazardLayers/{d}     { allow read: if signedIn(); allow write: if false; }
+    match /shelters/{d}         { allow read: if signedIn(); allow write: if isCoord(); }
+    match /config/{d}           { allow read: if signedIn(); allow write: if false; }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['lang','household','consent','fcmTokens','platform','lastGeohash','lastSeenAt','intent','updatedAt'])
+        && (!('lang' in request.resource.data) || request.resource.data.lang in ['en','si','ta']);
+      allow delete: if isSelf(uid);
+      match /riskPack/{d} { allow read: if isSelf(uid); allow write: if false; }
+    }
+
+    // Live location: only with consent; only coordinators read it.
+    match /locations/{uid} {
+      allow create, update: if isSelf(uid)
+        && get(/databases/$(db)/documents/users/$(uid)).data.consent.shareLocationInDanger == true
+        && request.resource.data.keys().hasOnly(['eventId','point','geohash','accuracyM','level','intent','updatedAt','expiresAt']);
+      allow delete: if isSelf(uid);
+      allow read: if isCoord();
+    }
+
+    match /reports/{r} {
+      allow create: if signedIn()
+        && request.resource.data.status == 'new'
+        && (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid)
+        && request.resource.data.keys().hasOnly(['eventId','uid','source','raw','fields',
+             'point','geohash','accuracyM','deviceCreatedAt','ai','status'])
+        && request.resource.data.source in ['app','manual'];
+      allow read: if isCoord() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isCoord();
+    }
+
+    match /atRisk/{d}      { allow read: if isCoord(); allow write: if false; }
+    match /clusters/{d}    { allow read: if isCoord(); allow write: if false; }
+    match /sitreps/{d}     { allow read: if isCoord(); allow write: if false; }
+    match /smsInbox/{d}    { allow create: if isGateway() || isCoord(); allow read: if isCoord(); }
+    match /aiTelemetry/{d} {
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['platform','task','extractedBy','model','latencyMs','ok','at','mode']);
+      allow read: if isCoord();
+    }
+  }
+}

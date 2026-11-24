@@ -1,0 +1,277 @@
+{
+  "version": 3,
+  "SosFields": {
+    "type": "object",
+    "properties": {
+      "people": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      },
+      "children": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "elderly": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "mobilityImpaired": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "injured": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "waterLevel": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4,
+        "description": "0 none, 1 ankle, 2 knee, 3 waist, 4 chest/roof"
+      },
+      "situation": {
+        "type": "string",
+        "enum": [
+          "home",
+          "roof",
+          "vehicle",
+          "trapped",
+          "landslide",
+          "injury",
+          "other"
+        ]
+      },
+      "landmark": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "needs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "evacuation",
+            "medical",
+            "water",
+            "food",
+            "medication",
+            "shelter"
+          ]
+        }
+      },
+      "missing": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "people",
+            "injured",
+            "waterLevel",
+            "situation",
+            "landmark"
+          ]
+        }
+      }
+    },
+    "required": [
+      "people",
+      "situation",
+      "missing"
+    ]
+  },
+  "PhotoReading": {
+    "type": "object",
+    "properties": {
+      "waterLevel": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4
+      },
+      "hazards": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "flood",
+            "landslide",
+            "fallen_tree",
+            "power_line",
+            "collapsed_building",
+            "fire",
+            "none"
+          ]
+        }
+      }
+    },
+    "required": [
+      "waterLevel",
+      "hazards"
+    ]
+  },
+  "NoteShort": {
+    "type": "object",
+    "properties": {
+      "note": {
+        "type": "string",
+        "maxLength": 40
+      }
+    },
+    "required": [
+      "note"
+    ]
+  },
+  "RiskExplanation": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "body": {
+        "type": "string",
+        "maxLength": 240
+      }
+    },
+    "required": [
+      "title",
+      "body"
+    ]
+  },
+  "GuidanceSelection": {
+    "type": "object",
+    "properties": {
+      "steps": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "properties": {
+            "cardId": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 160
+            }
+          },
+          "required": [
+            "cardId",
+            "text"
+          ]
+        }
+      }
+    },
+    "required": [
+      "steps"
+    ]
+  },
+  "ReportDigest": {
+    "type": "object",
+    "properties": {
+      "oneLine": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "missingInfo": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "oneLine",
+      "missingInfo"
+    ]
+  },
+  "ReplyDraft": {
+    "type": "object",
+    "properties": {
+      "smsText": {
+        "type": "string",
+        "maxLength": 160
+      }
+    },
+    "required": [
+      "smsText"
+    ]
+  },
+  "Localized": {
+    "type": "object",
+    "properties": {
+      "si": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      },
+      "ta": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      }
+    },
+    "required": [
+      "si",
+      "ta"
+    ]
+  },
+  "Translation": {
+    "type": "object",
+    "properties": {
+      "detectedLang": {
+        "type": "string",
+        "enum": [
+          "en",
+          "si",
+          "ta",
+          "mixed",
+          "other"
+        ]
+      },
+      "en": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "detectedLang",
+      "en"
+    ]
+  },
+  "Sitrep": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "maxLength": 1400
+      }
+    },
+    "required": [
+      "text"
+    ]
+  }
+}
