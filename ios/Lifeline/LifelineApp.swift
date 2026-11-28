@@ -26,11 +26,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             FirebaseApp.configure(options: o)
         }
         if ProcessInfo.processInfo.environment["USE_EMULATORS"] == "1" || Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") == nil {
-            Auth.auth().useEmulator(withHost: "127.0.0.1", port: 9099)
+            let host = (Bundle.main.object(forInfoDictionaryKey: "LIFELINE_EMULATOR_HOST") as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? "127.0.0.1"
+            Auth.auth().useEmulator(withHost: host, port: 9099)
             let s = Firestore.firestore().settings
-            s.host = "127.0.0.1:8080"; s.isSSLEnabled = false
+            s.host = "\(host):8080"; s.isSSLEnabled = false
             Firestore.firestore().settings = s
-            Functions.functions(region: "asia-south1").useEmulator(withHost: "127.0.0.1", port: 5001)
+            Functions.functions(region: "asia-south1").useEmulator(withHost: host, port: 5001)
         }
         // Offline persistence: SOS writes are queued on disk and flush on any data signal.
         let settings = Firestore.firestore().settings
