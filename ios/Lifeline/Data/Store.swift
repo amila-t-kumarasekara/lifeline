@@ -59,6 +59,8 @@ final class Store: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let monitor = NWPathMonitor()
     private var packListener: ListenerRegistration?
     private var reportListener: ListenerRegistration?
+    private var alertListener: ListenerRegistration?
+    private var dismissedAlerts = Set<String>()
 
     @Published var onboarded: Bool { didSet { defaults.set(onboarded, forKey: "onboarded") } }
     @Published var lang: String { didSet { defaults.set(lang, forKey: "lang"); syncProfile() } }
@@ -70,6 +72,7 @@ final class Store: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var accuracy: Double = 50
     @Published var online = true
     @Published var pack: RiskPack?
+    @Published var alert: LiveAlert?
 
     override init() {
         onboarded = defaults.bool(forKey: "onboarded")
@@ -92,10 +95,16 @@ final class Store: NSObject, ObservableObject, CLLocationManagerDelegate {
         loc.startMonitoringSignificantLocationChanges() // background: significant changes only, no background AI
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
         Task {
+            // A user cached in the keychain from another backend (e.g. an emulator restarted or reached at a
+            // different host) can't refresh its token, which silently stalls every Firestore read/write.
+            if let u = Auth.auth().currentUser, (try? await u.getIDTokenResult(forcingRefresh: true)) == nil {
+                try? Auth.auth().signOut()
+            }
             if Auth.auth().currentUser == nil { _ = try? await Auth.auth().signInAnonymously() }
             if let token = try? await Messaging.messaging().token() { addFcmToken(token) }
             syncProfile()
             listenPack()
+            listenAlerts()
         }
     }
 
@@ -135,6 +144,45 @@ final class Store: NSObject, ObservableObject, CLLocationManagerDelegate {
                 guard let d = snap?.data() else { return }
                 Task { @MainActor in self?.pack = Store.parsePack(d) }
             }
+    }
+
+    /// Live warning inbox: Firestore snapshot listener (persistent gRPC stream) on users/{uid}/alerts.
+    /// Open app → alert within ~1 s; offline → delivered as soon as the connection returns. FCM/APNs covers closed apps.
+    private func listenAlerts() {
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        alertListener?.remove()
+        alertListener = Firestore.firestore().collection("users").document(uid).collection("alerts")
+            .order(by: "createdAt", descending: true).limit(to: 10)
+            .addSnapshotListener { [weak self] snap, _ in
+                let rows: [LiveAlert] = snap?.documents.compactMap { d in
+                    let x = d.data()
+                    guard let lvl = (x["level"] as? String).flatMap(Level.init(rawValue:)) else { return nil }
+                    return LiveAlert(id: d.documentID, source: x["source"] as? String ?? "risk", level: lvl, title: x["title"] as? String ?? "",
+                                     body: x["body"] as? String ?? "", createdAt: (x["createdAt"] as? NSNumber)?.int64Value ?? 0,
+                                     seenAt: (x["seenAt"] as? NSNumber)?.int64Value)
+                } ?? []
+                Task { @MainActor in self?.onAlerts(rows) }
+            }
+    }
+
+    private func onAlerts(_ rows: [LiveAlert]) {
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        let notifiedAt = Int64(defaults.double(forKey: "alertNotifiedAt"))
+        let since = max(notifiedAt, now - 6 * 3600_000) // older ones were covered by APNs
+        if let a = rows.filter({ $0.createdAt > since && $0.seenAt == nil }).max(by: { $0.createdAt < $1.createdAt }) {
+            defaults.set(Double(a.createdAt), forKey: "alertNotifiedAt")
+            let title = a.source == "broadcast" ? "\(assets.t(lang, "level_\(a.level.rawValue)")) · \(a.title)" : a.title
+            notify(title, a.body, id: a.source, urgent: a.level >= .WARNING)
+        }
+        alert = rows.first { $0.seenAt == nil && !dismissedAlerts.contains($0.id) && now - $0.createdAt < 24 * 3600_000 }
+    }
+
+    func dismissAlert(_ id: String) {
+        dismissedAlerts.insert(id)
+        if alert?.id == id { alert = nil }
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        Firestore.firestore().collection("users").document(uid).collection("alerts").document(id)
+            .updateData(["seenAt": Int64(Date().timeIntervalSince1970 * 1000)])
     }
 
     static func parsePack(_ d: [String: Any]) -> RiskPack? {
@@ -192,10 +240,11 @@ final class Store: NSObject, ObservableObject, CLLocationManagerDelegate {
         ])
     }
 
-    func notify(_ title: String, _ body: String) {
+    /// `id` is "risk" or "broadcast": the same identifier replaces the previous notification of that kind.
+    func notify(_ title: String, _ body: String, id: String = "risk", urgent: Bool = true) {
         let c = UNMutableNotificationContent(); c.title = title; c.body = body; c.sound = .default
-        if #available(iOS 15.0, *) { c.interruptionLevel = .timeSensitive }
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "risk", content: c, trigger: nil))
+        if #available(iOS 15.0, *) { c.interruptionLevel = urgent ? .timeSensitive : .active }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: nil))
     }
 
     var coordNumber: String { RemoteConfig.remoteConfig().configValue(forKey: "coord_sms_number").stringValue.nonEmpty ?? "+94770000000" }

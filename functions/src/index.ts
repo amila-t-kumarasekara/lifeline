@@ -8,7 +8,8 @@ import { db, activeEvents, getEvent, logger, GEMINI_API_KEY, isEmulator } from "
 import { control, tick, type ReplayAction } from "./replay";
 import { processReport, processSms } from "./reports";
 import { generateSitrep as genSitrep } from "./sitrep";
-import { buildRiskPack, loadShelters, recomputeRisk as recompute } from "./risk/riskpack";
+import { buildRiskPack, loadShelters, localize, recomputeRisk as recompute } from "./risk/riskpack";
+import { sendWarning as broadcastWarning, validateWarning } from "./alerts";
 import { impactSweep as sweep } from "./sweep";
 import type { ZoneDoc } from "./risk/zones";
 
@@ -33,6 +34,14 @@ export const replayTick = onSchedule({ schedule: "every 1 minutes", secrets, tim
 export const advanceReplay = onCall({ secrets, enforceAppCheck, timeoutSeconds: 300 }, async (req) => {
   requireCoordinator(req);
   return control(req.data as ReplayAction);
+});
+
+/** Coordinator "Send warning": realtime alert + FCM to everyone, or to users inside a radius. */
+export const sendWarning = onCall({ secrets, enforceAppCheck, timeoutSeconds: 300 }, async (req) => {
+  requireCoordinator(req);
+  let input;
+  try { input = validateWarning(req.data); } catch (e) { throw new HttpsError("invalid-argument", String((e as Error).message)); }
+  return broadcastWarning(input, req.auth!.uid, localize);
 });
 
 /** Manual recompute (also used by track edits in live mode). */

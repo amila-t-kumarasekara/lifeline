@@ -12,13 +12,16 @@
 services:
   firebase:
     build: .
+    # The Firebase CLI resolves defineString/defineInt params from functions/.env* files (not process env)
+    # and prompts for them interactively — which hangs forever in a container and loads zero functions.
+    # So write functions/.env.local (container-only; the host file is excluded by .dockerignore) first.
     command:
-      - firebase
-      - emulators:start
-      - --only
-      - auth,firestore,functions
-      - --project
-      - lifeline-hybrid
+      - sh
+      - -c
+      - |
+        printf 'CLOUD_MODEL=%s\nSITREP_MODEL=%s\nVERTEX_LOCATION=%s\nSOS_RATE_LIMIT_PER_10MIN=%s\n' \
+          "$$CLOUD_MODEL" "$$SITREP_MODEL" "$$VERTEX_LOCATION" "$$SOS_RATE_LIMIT_PER_10MIN" > functions/.env.local
+        exec firebase emulators:start --only auth,firestore,functions --project lifeline-hybrid --non-interactive
     ports:
       - "4000:4000" # Emulator UI
       - "8080:8080" # Firestore
@@ -26,13 +29,15 @@ services:
       - "5001:5001" # Functions
     environment:
       GCLOUD_PROJECT: lifeline-hybrid
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LIFELINE_VERTEX_IN_EMULATOR: ${LIFELINE_VERTEX_IN_EMULATOR:-false}
       CLOUD_MODEL: ${CLOUD_MODEL:-gemini-3.5-flash-lite}
       SITREP_MODEL: ${SITREP_MODEL:-gemini-3.5-flash}
       VERTEX_LOCATION: ${VERTEX_LOCATION:-global}
       SOS_RATE_LIMIT_PER_10MIN: ${SOS_RATE_LIMIT_PER_10MIN:-5}
+    # GEMINI_API_KEY comes from these files (an `environment:` entry would override them with an empty value).
     env_file:
+      - path: .env
+        required: false
       - path: functions/.env.local
         required: false
     healthcheck:

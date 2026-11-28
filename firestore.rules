@@ -20,6 +20,12 @@ service cloud.firestore {
         && (!('lang' in request.resource.data) || request.resource.data.lang in ['en','si','ta']);
       allow delete: if isSelf(uid);
       match /riskPack/{d} { allow read: if isSelf(uid); allow write: if false; }
+      // Realtime warning inbox (written by Cloud Functions). The user may only mark an alert as seen.
+      match /alerts/{a} {
+        allow read: if isSelf(uid);
+        allow update: if isSelf(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seenAt']);
+        allow create, delete: if false;
+      }
     }
 
     // Live location: only with consent; only coordinators read it.
@@ -42,6 +48,7 @@ service cloud.firestore {
       allow update: if isCoord();
     }
 
+    match /broadcasts/{d}  { allow read: if isCoord(); allow write: if false; }
     match /atRisk/{d}      { allow read: if isCoord(); allow write: if false; }
     match /clusters/{d}    { allow read: if isCoord(); allow write: if false; }
     match /sitreps/{d}     { allow read: if isCoord(); allow write: if false; }

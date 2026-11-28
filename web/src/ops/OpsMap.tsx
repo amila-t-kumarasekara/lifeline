@@ -40,7 +40,10 @@ export function OpsMap({ data, onSelect, focus }: { data: MapData; onSelect: (id
       style: {
         version: 8,
         sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, attribution: "© OpenStreetMap contributors" } },
-        layers: [{ id: "osm", type: "raster", source: "osm", paint: { "raster-saturation": -0.6, "raster-brightness-max": 0.85 } }],
+        // Dim, desaturated basemap in dark mode so hazard layers and markers carry the colour.
+        layers: [{ id: "osm", type: "raster", source: "osm", paint: matchMedia("(prefers-color-scheme: light)").matches
+          ? { "raster-saturation": -0.7, "raster-brightness-max": 0.95 }
+          : { "raster-saturation": -0.9, "raster-brightness-max": 0.42, "raster-contrast": 0.15 } }],
       },
       center: [80.4, 7.4], zoom: 7,
     });
@@ -138,8 +141,10 @@ export function OpsMap({ data, onSelect, focus }: { data: MapData; onSelect: (id
         {LAYERS.map((k) => (
           <label key={k} className={`lt lt-${k}`}><input type="checkbox" checked={vis[k]} onChange={(e) => setVis({ ...vis, [k]: e.target.checked })} />{LAYER_LABEL[k]}</label>
         ))}
-        <button className="link" onClick={() => map.current?.flyTo({ center: [79.92, 6.95], zoom: 11.5 })}>Colombo</button>
-        <button className="link" onClick={() => map.current?.flyTo({ center: [80.4, 7.4], zoom: 7 })}>Island</button>
+        <div className="seg">
+          <button onClick={() => map.current?.flyTo({ center: [79.92, 6.95], zoom: 11.5 })}>Colombo</button>
+          <button onClick={() => map.current?.flyTo({ center: [80.4, 7.4], zoom: 7 })}>Island</button>
+        </div>
       </div>
     </div>
   );

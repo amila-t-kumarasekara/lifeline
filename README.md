@@ -73,6 +73,9 @@ Without credentials the backend skips cloud AI and uses its deterministic fallba
 2. Open `/me` (or a phone), pick **Kolonnawa** as the demo location → DANGER + leave-by countdown + shelter arrow.
 3. Tap *I'm staying*; jump to **Colombo flood** → orange "didn't evacuate" marker.
 4. Go offline (DevTools / airplane mode), send an SOS → "Queued"; go online → "Delivered", appears on the dashboard with urgency + digest.
+5. `/ops/warn` → **Send warning** (level, area radius or everyone, message). Open `/me` / phones show it within a second as an in-app banner + system notification; risk escalations from the replay arrive the same way.
+
+**How warnings reach users:** each one is written to `users/{uid}/alerts`. Every client holds a live Firestore listener on it (a persistent streaming connection), so open apps alert immediately and offline apps catch up on reconnect. Closed apps get FCM push (web push / Android / APNs). FCM has no emulator, so locally only the live channel runs (set `FCM_IN_EMULATOR=true` with real credentials to also push).
 
 ## Deploy
 

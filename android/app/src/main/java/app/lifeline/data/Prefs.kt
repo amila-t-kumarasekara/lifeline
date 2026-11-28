@@ -16,6 +16,8 @@ class Prefs(ctx: Context) {
     var gatewayMode: Boolean get() = sp.getBoolean("gateway", false); set(v) = sp.edit().putBoolean("gateway", v).apply()
     var intent: Intent get() = Intent.entries.firstOrNull { it.wire == sp.getString("intent", "unknown") } ?: Intent.UNKNOWN
         set(v) = sp.edit().putString("intent", v.wire).apply()
+    /** createdAt of the newest alert already shown as a system notification. */
+    var alertNotifiedAt: Long get() = sp.getLong("alertNotifiedAt", 0L); set(v) = sp.edit().putLong("alertNotifiedAt", v).apply()
     var lastLevel: Level? get() = sp.getString("lastLevel", null)?.let { Level.valueOf(it) }; set(v) = sp.edit().putString("lastLevel", v?.name).apply()
 
     /** Cached risk pack JSON for the background worker (Firestore cache is not reachable from WorkManager cheaply). */

@@ -12,7 +12,9 @@ import { Onboarding } from "./Onboarding";
 import { Sos } from "./Sos";
 import { DEFAULT_PROFILE, DEMO_PLACES, shareLocation, syncProfile, type Profile } from "./profile";
 import { enablePush } from "./push";
+import { showSystemNotification, useAlerts } from "./alerts";
 import { SourceBadge } from "../ui/SourceBadge";
+import { Brand } from "../ui/Brand";
 
 const LEVEL_ICON: Record<Level, string> = { SAFE: "✓", WATCH: "👁", WARNING: "⚠", DANGER: "⛔" };
 
@@ -39,6 +41,7 @@ export default function Citizen() {
   const packRef = useMemo(() => (user ? doc(db, "users", user.uid, "riskPack", "current") : null), [user]);
   const { data: pack, meta } = useDoc<RiskPack>(packRef);
   const now = useNow(profile.battery ? 30_000 : 1000);
+  const { latest: alert, dismiss: dismissAlert } = useAlerts(user?.uid ?? null);
 
   // Keep the server copy of the profile in sync (coarse location only).
   const lastSync = useRef("");
@@ -74,9 +77,8 @@ export default function Citizen() {
     lastLevel.current = key;
     const fallback = { ...(pack.messages[lang] ?? pack.messages.en), source: "rules" as Source };
     setExplain(fallback);
-    if (escalated && risk.level !== "SAFE" && "Notification" in window && Notification.permission === "granted") {
-      new Notification(`${t(`level_${risk.level}`)} · ${fallback.title}`, { body: fallback.body, tag: "risk" });
-    }
+    // Same tag as server "risk" alerts, so an on-device escalation and the pushed one collapse into one notification.
+    if (escalated && risk.level !== "SAFE") showSystemNotification(`${t(`level_${risk.level}`)} · ${fallback.title}`, fallback.body, "risk", risk.level === "DANGER");
     // English on-device; si/ta use the cloud-prepared pack text (see plan §12).
     if (lang !== "en" && !rc.json<string[]>("ondevice_langs", ["en"]).includes(lang)) return;
     runTask<{ title: string; body: string }>("d4", {
@@ -125,14 +127,32 @@ export default function Citizen() {
   return (
     <div className={`citizen level-${level.toLowerCase()} ${profile.battery ? "battery" : ""}`}>
       <header className="cbar">
-        <b>Lifeline</b>
+        <Brand />
         <span className={`net ${online ? "on" : "off"}`}>{online ? "online" : "offline"}{meta?.fromCache && online ? " · cached" : ""}</span>
         <select aria-label="language" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
           {Object.entries(LANG_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </header>
 
-      {!pack && <div className="card"><p>{t("no_event")}</p><p className="muted">{loc ? `${loc.point.lat.toFixed(3)}, ${loc.point.lng.toFixed(3)}` : "Waiting for location…"}</p></div>}
+      {alert && (
+        <section className={`alert-banner lv-${alert.level.toLowerCase()}`} role="alert">
+          <div>
+            <span className="level-pill">{LEVEL_ICON[alert.level]} {t(`level_${alert.level}`)}</span>
+            <small className="muted">{alert.source === "broadcast" ? "Official warning" : "Risk alert"} · {fmtTime(alert.createdAt)}</small>
+          </div>
+          <b>{alert.title.replace(/^(SAFE|WATCH|WARNING|DANGER) · /, "")}</b>
+          <p>{alert.body}</p>
+          <button onClick={() => dismissAlert(alert.id)}>OK</button>
+        </section>
+      )}
+
+      {!pack && (
+        <section className="risk card lv-safe">
+          <div className="risk-top"><span className="level-pill">{LEVEL_ICON.SAFE} {t("level_SAFE")}</span><span className="muted">{loc ? `${loc.point.lat.toFixed(3)}, ${loc.point.lng.toFixed(3)}` : "Waiting for location…"}</span></div>
+          <h2>{t("no_event")}</h2>
+          <p>Lifeline is watching for you. You'll get a warning here, and as a notification, the moment your area is at risk.</p>
+        </section>
+      )}
 
       {pack && risk && (
         <section className={`risk card lv-${level.toLowerCase()}`} aria-live="polite">
@@ -151,7 +171,7 @@ export default function Citizen() {
           {risk.etaMin != null && <p className="muted">{risk.etaMin > 0 ? `${t("impact_in")} ${fmtDur(risk.etaMin)}` : t("impact_now")}</p>}
           {shelter && (
             <div className="shelter">
-              <span className="arrow" style={{ transform: `rotate(${shelter.bearingDeg}deg)` }} aria-hidden>↑</span>
+              <span className="arrow" aria-hidden><i style={{ transform: `rotate(${shelter.bearingDeg}deg)` }}>↑</i></span>
               <div><small>{t("nearest_shelter")}</small><b>{shelterName}</b><span>{shelter.distanceKm.toFixed(1)} {t("km")} · ~{risk.travelMin} {t("min")}</span></div>
               <a className="btn" href={`https://www.google.com/maps/dir/?api=1&destination=${shelter.lat},${shelter.lng}&travelmode=walking`} target="_blank" rel="noreferrer">Map</a>
             </div>
@@ -183,15 +203,19 @@ export default function Citizen() {
       <button className="sos-fab" onClick={() => setView("sos")} aria-label={t("sos_title")}>{t("sos")}</button>
 
       <footer className="cfoot">
-        <a className="btn" href="tel:117">{t("call_emergency")}</a>
-        <label><input type="checkbox" checked={profile.battery} onChange={(e) => setProfile({ ...profile, battery: e.target.checked })} /> {t("battery_mode")}</label>
-        <button className="link" onClick={() => enablePush().catch((e) => alertLater(String(e)))}>Enable alerts</button>
-        <select aria-label="demo location" value={DEMO_PLACES.findIndex((p) => p.point.lat === profile.demoPoint?.lat)}
-          onChange={(e) => { const i = Number(e.target.value); setProfile({ ...profile, demoPoint: i >= 0 ? DEMO_PLACES[i].point : null }); }}>
-          {DEMO_PLACES.map((p, i) => <option key={p.name} value={i}>📍 {p.name}</option>)}
-          <option value={-1}>📍 My GPS</option>
-        </select>
-        <button className="link" onClick={() => setProfile({ ...profile, onboarded: false })}>{t("settings")}</button>
+        <a className="btn" href="tel:117">📞 {t("call_emergency")}</a>
+        <div className="settings">
+          <button onClick={() => enablePush().catch((e) => alertLater(String(e)))}><span>🔔 Enable alerts</span><span className="chev">›</span></button>
+          <label><span>🔋 {t("battery_mode")}</span><input type="checkbox" checked={profile.battery} onChange={(e) => setProfile({ ...profile, battery: e.target.checked })} /></label>
+          <label><span>📍 Location</span>
+            <select aria-label="demo location" value={DEMO_PLACES.findIndex((p) => p.point.lat === profile.demoPoint?.lat)}
+              onChange={(e) => { const i = Number(e.target.value); setProfile({ ...profile, demoPoint: i >= 0 ? DEMO_PLACES[i].point : null }); }}>
+              {DEMO_PLACES.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
+              <option value={-1}>My GPS</option>
+            </select>
+          </label>
+          <button onClick={() => setProfile({ ...profile, onboarded: false })}><span>⚙️ {t("settings")}</span><span className="chev">›</span></button>
+        </div>
         <p className="muted small">{t("not_replacement")}</p>
       </footer>
     </div>

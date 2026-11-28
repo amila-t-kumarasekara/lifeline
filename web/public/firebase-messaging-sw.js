@@ -11,7 +11,7 @@ messaging.onBackgroundMessage((payload) => {
   self.registration.showNotification(n.title || "Lifeline", {
     body: n.body || "",
     icon: "/icon.svg",
-    tag: "risk",
+    tag: (payload.data && payload.data.type) || "risk",
     requireInteraction: payload.data && payload.data.level === "DANGER",
     data: { url: "/me" },
   });

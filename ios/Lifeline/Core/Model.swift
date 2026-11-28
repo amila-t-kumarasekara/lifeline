@@ -59,6 +59,9 @@ struct EventClock {
 
 struct Msg { var title: String; var body: String }
 
+/// A warning from users/{uid}/alerts (risk escalation or coordinator broadcast).
+struct LiveAlert: Identifiable, Equatable { var id: String; var source: String; var level: Level; var title: String; var body: String; var createdAt: Int64; var seenAt: Int64? }
+
 struct RiskPack {
     var eventId: String, eventName: String, version: Int
     var level: Level

@@ -55,7 +55,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Messaging.messaging().apnsToken = deviceToken
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .sound] }
+    /// Foreground: the live alerts listener already raised a local notification for this warning, so don't show the
+    /// pushed copy a second time. Local notifications (listener / offline risk engine) are shown as banners.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        notification.request.trigger is UNPushNotificationTrigger ? [] : [.banner, .sound]
+    }
+
+    /// FCM token issued or rotated: register it for push warnings.
+    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+        guard let token = fcmToken, let uid = Auth.auth().currentUser?.uid else { return }
+        Firestore.firestore().collection("users").document(uid).setData(["fcmTokens": FieldValue.arrayUnion([token])], merge: true)
+    }
 
     static func remoteConfigDefaults() -> [String: NSObject] {
         let a = SharedAssets()

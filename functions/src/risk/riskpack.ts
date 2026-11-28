@@ -1,11 +1,12 @@
-// recomputeRisk + buildRiskPack (plan §8). Zones → affected users → per-user risk pack → FCM on escalation.
+// recomputeRisk + buildRiskPack (plan §8). Zones → affected users → per-user risk pack → alert (realtime + FCM) on escalation.
 import { createHash } from "node:crypto";
 import { geohashQueryBounds, distanceBetween } from "geofire-common";
 import {
-  GUIDANCE, LEVEL_ORDER, evaluateRisk, isEscalation, haversineKm,
+  GUIDANCE, evaluateRisk, isEscalation, haversineKm,
   type GuidanceCard, type Household, type Lang, type Level, type PackShelter, type RiskPack,
 } from "@lifeline/shared";
-import { db, getEvent, commitAll, messaging, logger, type EventDoc } from "../core";
+import { db, getEvent, commitAll, logger, type EventDoc } from "../core";
+import { decodeGeohash, deliverAlerts } from "../alerts";
 import { generateJson } from "../ai";
 import { buildZones, zonesNear, type HazardLayer, type TrackPoint, type ZoneDoc } from "./zones";
 import { eventNow } from "@lifeline/shared";
@@ -33,7 +34,7 @@ export function zoneMessage(ev: EventDoc, z: ZoneDoc | null): Msg {
 }
 
 /** C1 with a content-addressed cache so each distinct message is translated once. */
-async function localize(msg: Msg): Promise<{ si: Msg; ta: Msg } | null> {
+export async function localize(msg: Msg): Promise<{ si: Msg; ta: Msg } | null> {
   const key = createHash("sha1").update(`${msg.title}\n${msg.body}`).digest("hex");
   const ref = db.doc(`l10nCache/${key}`);
   const hit = await ref.get();
@@ -53,21 +54,6 @@ export function cardsFor(level: Level): Record<Lang, GuidanceCard[]> {
     }
   }
   return out;
-}
-
-function decodeGeohash(gh: string): { lat: number; lng: number } {
-  const base32 = "0123456789bcdefghjkmnpqrstuvwxyz";
-  let even = true; const lat = [-90, 90], lng = [-180, 180];
-  for (const ch of gh) {
-    const cd = base32.indexOf(ch);
-    for (let mask = 16; mask; mask >>= 1) {
-      const r = even ? lng : lat;
-      const mid = (r[0] + r[1]) / 2;
-      if (cd & mask) r[0] = mid; else r[1] = mid;
-      even = !even;
-    }
-  }
-  return { lat: (lat[0] + lat[1]) / 2, lng: (lng[0] + lng[1]) / 2 };
 }
 
 export async function loadHazards(): Promise<HazardLayer[]> {
@@ -178,22 +164,15 @@ export async function buildRiskPack(
   const prevLevel = prev.exists ? (prev.get("level") as Level) : null;
   await ref.set(pack);
 
-  if (!isEscalation(prevLevel, risk.level) || !u.fcmTokens.length) return false;
-  const m = pack.messages[u.lang] ?? en;
+  if (!isEscalation(prevLevel, risk.level)) return false;
   const leave = risk.leaveBy ? ` Leave by ${hhmm(risk.leaveBy)}.` : "";
-  try {
-    const res = await messaging().sendEachForMulticast({
-      tokens: u.fcmTokens,
-      notification: { title: `${risk.level} · ${m.title}`, body: m.body + (u.lang === "en" ? leave : "") },
-      data: { type: "risk", eventId, level: risk.level, leaveBy: String(risk.leaveBy ?? ""), version: String(version) },
-      android: { priority: "high", notification: { channelId: "risk_alerts", priority: LEVEL_ORDER[risk.level] >= 3 ? "max" : "high" } },
-      apns: { payload: { aps: { sound: "default", "interruption-level": risk.level === "DANGER" ? "time-sensitive" : "active" } } },
-      webpush: { notification: { requireInteraction: risk.level === "DANGER" } },
-    });
-    const bad = res.responses.map((r, i) => (r.success ? null : u.fcmTokens[i])).filter(Boolean);
-    if (bad.length) await db.doc(`users/${u.uid}`).update({ fcmTokens: u.fcmTokens.filter((t) => !bad.includes(t)) });
-  } catch (e) {
-    logger.warn("FCM failed", { uid: u.uid, err: String(e) });
-  }
+  await deliverAlerts(
+    [{ uid: u.uid, lang: u.lang, fcmTokens: u.fcmTokens }],
+    { source: "risk", level: risk.level, eventId, leaveBy: risk.leaveBy ?? null },
+    (lang) => {
+      const m = pack.messages[lang] ?? en;
+      return { title: `${risk.level} · ${m.title}`, body: m.body + (lang === "en" ? leave : "") };
+    },
+  );
   return true;
 }

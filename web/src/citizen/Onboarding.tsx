@@ -3,6 +3,7 @@ import { LANGS, type Household } from "@lifeline/shared";
 import { useI18n, LANG_NAMES } from "../lib/i18n";
 import { deviceModelStatus, prepareOnDeviceModel, type DeviceAvailability } from "../ai/hybrid";
 import { DEMO_PLACES, type Profile } from "./profile";
+import { Brand } from "../ui/Brand";
 
 function Stepper({ label, value, onChange, min = 0 }: { label: string; value: number; onChange: (v: number) => void; min?: number }) {
   return (
@@ -30,13 +31,14 @@ export function Onboarding({ profile, setProfile }: { profile: Profile; setProfi
 
   return (
     <div className="onboard">
+      <header className="cbar"><Brand /></header>
       <div className="dots" aria-hidden>{[0, 1, 2, 3].map((i) => <span key={i} className={i === step ? "on" : ""} />)}</div>
       {step === 0 && (
         <section>
           <h1>{t("lang_title")}</h1>
           <div className="stack">
             {LANGS.map((l) => (
-              <button key={l} className={`big ${lang === l ? "primary" : ""}`} onClick={() => { setLang(l); setStep(1); }}>{LANG_NAMES[l]}</button>
+              <button key={l} className={`big choice ${lang === l ? "on" : ""}`} onClick={() => { setLang(l); setStep(1); }}>{LANG_NAMES[l]}</button>
             ))}
           </div>
         </section>
@@ -57,8 +59,8 @@ export function Onboarding({ profile, setProfile }: { profile: Profile; setProfi
           <h1>{t("consent_title")}</h1>
           <p className="lead">{t("consent_body")}</p>
           <div className="stack">
-            <button className={`big ${consent ? "primary" : ""}`} onClick={() => { setConsent(true); setStep(3); }}>{t("consent_yes")}</button>
-            <button className={`big ${!consent ? "primary" : ""}`} onClick={() => { setConsent(false); setStep(3); }}>{t("consent_no")}</button>
+            <button className={`big choice ${consent ? "on" : ""}`} onClick={() => { setConsent(true); setStep(3); }}>{t("consent_yes")}</button>
+            <button className={`big choice ${!consent ? "on" : ""}`} onClick={() => { setConsent(false); setStep(3); }}>{t("consent_no")}</button>
           </div>
         </section>
       )}

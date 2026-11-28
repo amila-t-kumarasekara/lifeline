@@ -4,6 +4,9 @@ package app.lifeline.core
 
 enum class Level { SAFE, WATCH, WARNING, DANGER }
 
+/** A warning from users/{uid}/alerts (risk escalation or coordinator broadcast). */
+data class Alert(val id: String, val source: String, val level: Level, val title: String, val body: String, val createdAt: Long, val seenAt: Long?)
+
 enum class Intent(val wire: String) { STAYING("staying"), EVACUATING("evacuating"), AT_SHELTER("at_shelter"), UNKNOWN("unknown") }
 
 val SITUATIONS = listOf("home", "roof", "vehicle", "trapped", "landslide", "injury", "other")

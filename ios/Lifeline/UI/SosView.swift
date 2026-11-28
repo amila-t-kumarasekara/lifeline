@@ -82,20 +82,28 @@ struct SosView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Button("←") { m.reset(); onBack() }.font(.title2)
-                    Text(t("sos_title")).font(.title2.bold())
+                HStack(spacing: 10) {
+                    CircleIconButton(systemName: "chevron.left", label: "back") { m.reset(); onBack() }
+                    Text(t("sos_title")).font(.title2.weight(.bold)).tracking(-0.4).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Link("117", destination: URL(string: "tel:117")!).buttonStyle(.borderedProminent).tint(.red)
-                }
-                switch m.stage {
-                case .input: input
-                case .understanding: VStack { ProgressView(); Text(t("understanding")) }.frame(maxWidth: .infinity).padding(40)
-                case .confirm: confirm
-                case .sent: sent
-                }
-            }.padding()
+                    Link(destination: URL(string: "tel:117")!) {
+                        Label("117", systemImage: "phone.fill").font(.subheadline.weight(.bold)).foregroundStyle(.white).padding(.horizontal, 16).padding(.vertical, 8).background(LL.danger, in: Capsule())
+                    }
+                }.padding(.vertical, 4)
+                Group {
+                    switch m.stage {
+                    case .input: input
+                    case .understanding:
+                        VStack(spacing: 16) { ProgressView().tint(LL.primary).scaleEffect(1.3); Text(t("understanding")) }.frame(maxWidth: .infinity).padding(28).card()
+                    case .confirm: confirm
+                    case .sent: sent
+                    }
+                }.transition(.opacity)
+            }
+            .padding(.horizontal, 16)
+            .animation(.easeOut(duration: 0.2), value: m.stage)
         }
+        .background(LL.bg.ignoresSafeArea())
         .sheet(isPresented: $showCamera) { CameraPicker { m.photo = $0 } }
         .sheet(item: Binding(get: { showSms.map(SmsDraft.init) }, set: { showSms = $0?.body })) { d in
             MessageComposer(recipients: d.body == m.packet ? [store.coordNumber] : [], body: d.body)
@@ -104,66 +112,79 @@ struct SosView: View {
 
     private var input: some View {
         VStack(spacing: 12) {
-            Text("🎙️ \(t("hold_to_talk"))").font(.title2.weight(.heavy)).frame(maxWidth: .infinity, minHeight: 120)
-                .background(speech.listening ? Color.red : Color(white: 0.15), in: RoundedRectangle(cornerRadius: 14))
+            Text("🎙️  \(t("hold_to_talk"))").font(.title3.weight(.bold)).frame(maxWidth: .infinity, minHeight: 132)
+                .background {
+                    RoundedRectangle(cornerRadius: LL.radius, style: .continuous).fill(speech.listening ? LL.danger : LL.panel2)
+                    if !speech.listening { RadialGradient(colors: [LL.danger.opacity(0.16), .clear], center: .top, startRadius: 0, endRadius: 220).clipShape(RoundedRectangle(cornerRadius: LL.radius, style: .continuous)) }
+                }
+                .overlay(RoundedRectangle(cornerRadius: LL.radius, style: .continuous).strokeBorder(LL.danger.opacity(speech.listening ? 0 : 0.45), style: StrokeStyle(lineWidth: 1, dash: [6, 4])))
+                .scaleEffect(speech.listening ? 0.98 : 1).animation(.easeOut(duration: 0.15), value: speech.listening)
                 .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 80, pressing: { down in
                     if down { speech.start(lang: store.lang) { m.text = ($0) } } else { speech.stop() }
                 }, perform: {})
                 .accessibilityAddTraits(.isButton)
-            TextField(t("or_type"), text: $m.text, axis: .vertical).lineLimit(3...6).textFieldStyle(.roundedBorder).font(.title3)
-            Button { showCamera = true } label: { Label("Photo" + (m.photo != nil ? " ✓" : ""), systemImage: "camera") }.buttonStyle(.bordered)
-            Button { Task { await m.understand() } } label: { Text(m.text.isEmpty ? t("tap_form") : t("continue")).font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56) }
-                .buttonStyle(.borderedProminent)
+            TextField(t("or_type"), text: $m.text, axis: .vertical).lineLimit(3...6).font(.title3).padding(14)
+                .background(LL.panel, in: RoundedRectangle(cornerRadius: LL.radiusSm, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: LL.radiusSm, style: .continuous).stroke(LL.line2, lineWidth: 1))
+            Button { showCamera = true } label: { Label("Photo" + (m.photo != nil ? " ✓" : ""), systemImage: "camera") }.buttonStyle(SecondaryButtonStyle())
+            Button(m.text.isEmpty ? t("tap_form") : t("continue")) { Task { await m.understand() } }.buttonStyle(PrimaryButtonStyle())
         }
     }
 
     private var confirm: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack { Text(t("check_details")).font(.headline); SourceBadge(source: m.source, ms: m.latency) }
-            if let n = m.photoNote { Text(n).foregroundStyle(.secondary) }
-            question(t("q_people")) { ForEach([1, 2, 3, 4, 5, 6, 8, 10], id: \.self) { n in chip("\(n)", m.fields.people == n) { m.fields.people = n; m.fields = m.fields.normalized() } } }
-            question(t("q_waterLevel")) { ForEach(0..<5, id: \.self) { w in chip("\(waterIcon[w])\n\(t("water_\(w)"))", m.fields.waterLevel == w) { m.fields.waterLevel = w; m.fields = m.fields.normalized() } } }
-            question(t("q_situation")) { ForEach(SITUATIONS, id: \.self) { s in chip("\(sitIcon[s]!)\n\(t("sit_\(s)"))", m.fields.situation == s) { m.fields.situation = s; m.fields = m.fields.normalized() } } }
-            question(t("q_injured")) { ForEach(0..<4, id: \.self) { n in chip(n == 0 ? t("none") : "\(n)", m.fields.injured == n) { m.fields.injured = n; m.fields = m.fields.normalized() } } }
-            Stepper("\(t("children")): \(m.fields.children ?? 0)", value: Binding(get: { m.fields.children ?? 0 }, set: { m.fields.children = $0 }), in: 0...20)
-            Stepper("\(t("elderly")): \(m.fields.elderly ?? 0)", value: Binding(get: { m.fields.elderly ?? 0 }, set: { m.fields.elderly = $0 }), in: 0...20)
-            Stepper("\(t("mobility")): \(m.fields.mobilityImpaired ?? 0)", value: Binding(get: { m.fields.mobilityImpaired ?? 0 }, set: { m.fields.mobilityImpaired = $0 }), in: 0...20)
-            TextField(t("q_landmark"), text: Binding(get: { m.fields.landmark ?? "" }, set: { m.fields.landmark = String($0.prefix(60)) })).textFieldStyle(.roundedBorder)
-            if !m.fields.missing.isEmpty { Text("Still unknown: \(m.fields.missing.joined(separator: ", "))").foregroundStyle(.yellow) }
-            Button { Task { await m.send() } } label: { Text(t("send")).font(.title2.bold()).frame(maxWidth: .infinity, minHeight: 60) }
-                .buttonStyle(.borderedProminent).tint(.red).disabled(store.point == nil)
+            VStack(alignment: .leading, spacing: 18) {
+                HStack { Text(t("check_details")).font(.headline); Spacer(); SourceBadge(source: m.source, ms: m.latency) }
+                if let n = m.photoNote { Text(n).foregroundStyle(LL.muted) }
+                question(t("q_people")) { ForEach([1, 2, 3, 4, 5, 6, 8, 10], id: \.self) { n in AnswerChip(label: "\(n)", on: m.fields.people == n) { m.fields.people = n; m.fields = m.fields.normalized() } } }
+                question(t("q_waterLevel")) { ForEach(0..<5, id: \.self) { w in AnswerChip(label: t("water_\(w)"), icon: waterIcon[w], on: m.fields.waterLevel == w) { m.fields.waterLevel = w; m.fields = m.fields.normalized() } } }
+                question(t("q_situation")) { ForEach(SITUATIONS, id: \.self) { s in AnswerChip(label: t("sit_\(s)"), icon: sitIcon[s]!, on: m.fields.situation == s) { m.fields.situation = s; m.fields = m.fields.normalized() } } }
+                question(t("q_injured")) { ForEach(0..<4, id: \.self) { n in AnswerChip(label: n == 0 ? t("none") : "\(n)", on: m.fields.injured == n) { m.fields.injured = n; m.fields = m.fields.normalized() } } }
+                VStack(spacing: 8) {
+                    StepperRow(label: t("children"), value: Binding(get: { m.fields.children ?? 0 }, set: { m.fields.children = Swift.min(20, $0) }), compact: true)
+                    StepperRow(label: t("elderly"), value: Binding(get: { m.fields.elderly ?? 0 }, set: { m.fields.elderly = Swift.min(20, $0) }), compact: true)
+                    StepperRow(label: t("mobility"), value: Binding(get: { m.fields.mobilityImpaired ?? 0 }, set: { m.fields.mobilityImpaired = Swift.min(20, $0) }), compact: true)
+                }
+                TextField(t("q_landmark"), text: Binding(get: { m.fields.landmark ?? "" }, set: { m.fields.landmark = String($0.prefix(60)) })).padding(14)
+                    .background(LL.panel2, in: RoundedRectangle(cornerRadius: LL.radiusSm, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: LL.radiusSm, style: .continuous).stroke(LL.line2, lineWidth: 1))
+                if !m.fields.missing.isEmpty { Text("Still unknown: \(m.fields.missing.joined(separator: ", "))").font(.subheadline).foregroundStyle(LL.warn) }
+            }.card()
+            Button(t("send")) { Task { await m.send() } }.buttonStyle(PrimaryButtonStyle(color: LL.danger)).disabled(store.point == nil)
         }
     }
 
     private var sent: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            channel("\(t("channel_data")): " + (m.delivered ? "✓ \(t("delivered"))" : "⏳ \(t("queued"))"), ok: m.delivered)
-            // User taps Send in Messages — no auto-send.
-            channel("\(t("channel_sms")): \(t("sms_ready"))", ok: true) { showSms = m.packet }
-            channel(t("channel_copy"), ok: true) { UIPasteboard.general.string = m.packet }
-            channel("Family: send readable message", ok: true) { showSms = (try? PacketCodec.decode(m.packet)).map(PacketCodec.humanReadable) ?? m.packet }
-            if ["triaged", "assigned", "resolved"].contains(m.status ?? "") { Text("✓ \(t("help_aware"))").bold().foregroundStyle(.green) }
-            Text(m.packet).font(.system(.body, design: .monospaced)).foregroundStyle(.cyan).padding(10).frame(maxWidth: .infinity, alignment: .leading).background(Color.black, in: RoundedRectangle(cornerRadius: 8))
-            Text("\(m.packet.count) / 160 \(t("packet_chars"))").font(.caption).foregroundStyle(.secondary)
-            ForEach((store.pack?.guidance[store.lang] ?? []).filter { $0.when.contains("WAITING") }.prefix(3)) { c in VStack(alignment: .leading) { Text(c.title).bold(); Text(c.text) } }
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                channel("\(t("channel_data")): " + (m.delivered ? "✓ \(t("delivered"))" : t("queued")), ok: m.delivered)
+                // User taps Send in Messages — no auto-send.
+                channel("\(t("channel_sms")): \(t("sms_ready"))", ok: true) { showSms = m.packet }
+                channel(t("channel_copy"), ok: true) { UIPasteboard.general.string = m.packet }
+                channel("Family: send readable message", ok: true) { showSms = (try? PacketCodec.decode(m.packet)).map(PacketCodec.humanReadable) ?? m.packet }
+                if ["triaged", "assigned", "resolved"].contains(m.status ?? "") { Text("✓ \(t("help_aware"))").font(.headline).foregroundStyle(LL.goodText) }
+                Text(m.packet).font(.system(.callout, design: .monospaced)).foregroundStyle(Color(hex: 0xA5F3FC)).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(hex: 0x03050A), in: RoundedRectangle(cornerRadius: LL.radiusSm, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: LL.radiusSm, style: .continuous).stroke(LL.line, lineWidth: 1))
+                Text("\(m.packet.count) / 160 \(t("packet_chars"))").font(.caption).foregroundStyle(LL.muted)
+            }.card()
+            let tips = Array((store.pack?.guidance[store.lang] ?? []).filter { $0.when.contains("WAITING") }.prefix(3))
+            if !tips.isEmpty {
+                VStack(alignment: .leading, spacing: 10) { ForEach(tips) { c in VStack(alignment: .leading, spacing: 2) { Text(c.title).font(.body.weight(.semibold)); Text(c.text).font(.subheadline).foregroundStyle(LL.text2) } } }.card()
+            }
         }
     }
 
     private func channel(_ s: String, ok: Bool, action: (() -> Void)? = nil) -> some View {
-        HStack {
-            Rectangle().fill(ok ? Color.green : Color.yellow).frame(width: 4, height: 24)
-            Text(s); Spacer()
-            if let a = action { Button("Open", action: a) }
-        }.padding(12).background(Color(white: 0.15), in: RoundedRectangle(cornerRadius: 10))
+        HStack(spacing: 12) {
+            Circle().fill(ok ? LL.good : LL.warn).frame(width: 10, height: 10).padding(4).background((ok ? LL.good : LL.warn).opacity(0.18), in: Circle())
+            Text(s).font(.subheadline); Spacer()
+            if let a = action { PillButton(title: "Open", action: a) }
+        }.inset(LL.panel2)
     }
 
     private func question<C: View>(_ label: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading) { Text(label).font(.headline); FlowLayout(spacing: 8) { content() } }
-    }
-
-    private func chip(_ label: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(label).font(.callout.bold()).multilineTextAlignment(.center).frame(minWidth: 52, minHeight: 48).padding(.horizontal, 6) }
-            .buttonStyle(.borderedProminent).tint(on ? .blue : Color(white: 0.25)).accessibilityAddTraits(on ? .isSelected : [])
+        VStack(alignment: .leading, spacing: 10) { Text(label).font(.subheadline.weight(.semibold)); FlowLayout(spacing: 8) { content() } }
     }
 }
 

@@ -13,6 +13,7 @@ import app.lifeline.LifelineApp
 import app.lifeline.ai.ModelPrep
 import app.lifeline.ai.Source
 import app.lifeline.ai.Task
+import app.lifeline.core.Alert
 import app.lifeline.core.Contract
 import app.lifeline.core.Household
 import app.lifeline.core.Intent
@@ -79,6 +80,7 @@ data class UiState(
     val point: LatLng? = null,
     val accuracy: Double = 50.0,
     val pack: RiskPack? = null,
+    val alert: Alert? = null,
     val risk: RiskState? = null,
     val explain: Explain? = null,
     val steps: List<Step> = emptyList(),
@@ -109,6 +111,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             runCatching { repo.ensureSignedIn() }
             runCatching { repo.addFcmToken(Firebase.messaging.token.await()) }
             repo.syncProfile(_ui.value.demoPoint ?: prefs.lastPoint)
+            launch { repo.alerts().collect(::onAlerts) }
             repo.riskPack().collect { p -> _ui.update { it.copy(pack = p) }; reevaluate() }
         }
         viewModelScope.launch { _ui.update { it.copy(model = when (ai.status().toString()) { "AVAILABLE" -> ModelPrep.Available; "DOWNLOADING" -> ModelPrep.Downloading(0); else -> ModelPrep.Unavailable }) } }
@@ -116,6 +119,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { while (true) { reevaluate(); delay(if (_ui.value.battery) 120_000 else 30_000) } }
         watchConnectivity()
         startLocationUpdates()
+    }
+
+    // ---------- live alerts ----------
+    private val dismissedAlerts = mutableSetOf<String>()
+
+    private fun onAlerts(rows: List<Alert>) {
+        val now = System.currentTimeMillis()
+        val since = maxOf(prefs.alertNotifiedAt, now - 6 * 3600_000L) // older ones were covered by FCM
+        rows.filter { it.createdAt > since && it.seenAt == null }.maxByOrNull { it.createdAt }?.let { a ->
+            prefs.alertNotifiedAt = a.createdAt
+            val broadcast = a.source == "broadcast"
+            LocationWorker.notifyLevel(app, if (broadcast) t("level_${a.level.name}") else "", a.title, a.body,
+                if (broadcast) LocationWorker.ID_BROADCAST else LocationWorker.ID_RISK)
+        }
+        _ui.update { s -> s.copy(alert = rows.firstOrNull { it.seenAt == null && it.id !in dismissedAlerts && now - it.createdAt < 24 * 3600_000L }) }
+    }
+
+    fun dismissAlert(id: String) {
+        dismissedAlerts += id
+        repo.markAlertSeen(id)
+        _ui.update { s -> if (s.alert?.id == id) s.copy(alert = null) else s }
     }
 
     // ---------- connectivity ----------

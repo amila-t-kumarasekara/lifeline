@@ -7,13 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AA0000000000000000000101 /* FirebaseAILogic */ = {isa = PBXBuildFile; productRef = AA0000000000000000000201 /* FirebaseAILogic */; };
-		AA0000000000000000000102 /* FirebaseAppCheck */ = {isa = PBXBuildFile; productRef = AA0000000000000000000202 /* FirebaseAppCheck */; };
-		AA0000000000000000000103 /* FirebaseAuth */ = {isa = PBXBuildFile; productRef = AA0000000000000000000203 /* FirebaseAuth */; };
-		AA0000000000000000000104 /* FirebaseFirestore */ = {isa = PBXBuildFile; productRef = AA0000000000000000000204 /* FirebaseFirestore */; };
-		AA0000000000000000000105 /* FirebaseFunctions */ = {isa = PBXBuildFile; productRef = AA0000000000000000000205 /* FirebaseFunctions */; };
-		AA0000000000000000000106 /* FirebaseMessaging */ = {isa = PBXBuildFile; productRef = AA0000000000000000000206 /* FirebaseMessaging */; };
-		AA0000000000000000000107 /* FirebaseRemoteConfig */ = {isa = PBXBuildFile; productRef = AA0000000000000000000207 /* FirebaseRemoteConfig */; };
+		AA0000000000000000000101 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000201 /* FirebaseAILogic */; };
+		AA0000000000000000000102 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000202 /* FirebaseAppCheck */; };
+		AA0000000000000000000103 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000203 /* FirebaseAuth */; };
+		AA0000000000000000000104 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000204 /* FirebaseFirestore */; };
+		AA0000000000000000000105 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000205 /* FirebaseFunctions */; };
+		AA0000000000000000000106 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000206 /* FirebaseMessaging */; };
+		AA0000000000000000000107 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000207 /* FirebaseRemoteConfig */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,43 +36,67 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				Lifeline.entitlements,
 			);
 			target = AA0000000000000000000401 /* Lifeline */;
-		};
-		AA0000000000000000000602 /* Exceptions for "eval" folder in "Lifeline" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				score.ts,
-			);
-			target = AA0000000000000000000401 /* Lifeline */;
-		};
-		AA0000000000000000000603 /* Exceptions for "packet" folder in "LifelineTests" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				packet.ts,
-			);
-			target = AA0000000000000000000402 /* LifelineTests */;
-		};
-		AA0000000000000000000604 /* Exceptions for "risk" folder in "LifelineTests" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				risk.ts,
-			);
-			target = AA0000000000000000000402 /* LifelineTests */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AA0000000000000000000701 /* Lifeline */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA0000000000000000000601 /* Exceptions for "Lifeline" folder in "Lifeline" target */, ); path = Lifeline; sourceTree = "<group>"; };
-		AA0000000000000000000702 /* LifelineTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = LifelineTests; sourceTree = "<group>"; };
-		AA0000000000000000000711 /* i18n */ = {isa = PBXFileSystemSynchronizedRootGroup; name = i18n; path = ../shared/i18n; sourceTree = "<group>"; };
-		AA0000000000000000000712 /* guidance */ = {isa = PBXFileSystemSynchronizedRootGroup; name = guidance; path = ../shared/guidance; sourceTree = "<group>"; };
-		AA0000000000000000000713 /* prompts */ = {isa = PBXFileSystemSynchronizedRootGroup; name = prompts; path = ../shared/prompts; sourceTree = "<group>"; };
-		AA0000000000000000000714 /* schemas */ = {isa = PBXFileSystemSynchronizedRootGroup; name = schemas; path = ../shared/schemas; sourceTree = "<group>"; };
-		AA0000000000000000000715 /* eval */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA0000000000000000000602 /* Exceptions for "eval" folder in "Lifeline" target */, ); name = eval; path = ../shared/eval; sourceTree = "<group>"; };
-		AA0000000000000000000716 /* packet */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA0000000000000000000603 /* Exceptions for "packet" folder in "LifelineTests" target */, ); name = packet; path = ../shared/packet; sourceTree = "<group>"; };
-		AA0000000000000000000717 /* risk */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (AA0000000000000000000604 /* Exceptions for "risk" folder in "LifelineTests" target */, ); name = risk; path = ../shared/risk; sourceTree = "<group>"; };
+		AA0000000000000000000701 /* Lifeline */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA0000000000000000000601 /* Exceptions for "Lifeline" folder in "Lifeline" target */,
+			);
+			path = Lifeline;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000702 /* LifelineTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LifelineTests;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000711 /* i18n */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = i18n;
+			path = ../shared/i18n;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000712 /* guidance */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = guidance;
+			path = ../shared/guidance;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000713 /* prompts */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = prompts;
+			path = ../shared/prompts;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000714 /* schemas */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = schemas;
+			path = ../shared/schemas;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000715 /* eval */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = eval;
+			path = ../shared/eval;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000716 /* packet */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = packet;
+			path = ../shared/packet;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000717 /* risk */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = risk;
+			path = ../shared/risk;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,13 +104,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AA0000000000000000000101 /* FirebaseAILogic */,
-				AA0000000000000000000102 /* FirebaseAppCheck */,
-				AA0000000000000000000103 /* FirebaseAuth */,
-				AA0000000000000000000104 /* FirebaseFirestore */,
-				AA0000000000000000000105 /* FirebaseFunctions */,
-				AA0000000000000000000106 /* FirebaseMessaging */,
-				AA0000000000000000000107 /* FirebaseRemoteConfig */,
+				AA0000000000000000000101 /* FirebaseAILogic in Frameworks */,
+				AA0000000000000000000102 /* FirebaseAppCheck in Frameworks */,
+				AA0000000000000000000103 /* FirebaseAuth in Frameworks */,
+				AA0000000000000000000104 /* FirebaseFirestore in Frameworks */,
+				AA0000000000000000000105 /* FirebaseFunctions in Frameworks */,
+				AA0000000000000000000106 /* FirebaseMessaging in Frameworks */,
+				AA0000000000000000000107 /* FirebaseRemoteConfig in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

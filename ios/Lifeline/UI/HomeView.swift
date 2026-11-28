@@ -1,8 +1,5 @@
 import SwiftUI
 
-let levelColor: [Level: Color] = [.SAFE: Color(red: 0.09, green: 0.64, blue: 0.29), .WATCH: Color(red: 0.92, green: 0.70, blue: 0.03),
-                                  .WARNING: Color(red: 0.98, green: 0.45, blue: 0.09), .DANGER: Color(red: 0.86, green: 0.15, blue: 0.15)]
-
 func fmtTime(_ t: Int64) -> String {
     let f = DateFormatter(); f.dateFormat = "HH:mm"; f.timeZone = TimeZone(identifier: "Asia/Colombo")
     return f.string(from: Date(timeIntervalSince1970: Double(t) / 1000))
@@ -12,12 +9,12 @@ func fmtDur(_ m: Int64) -> String { let a = abs(m); return a >= 60 ? "\(a / 60)h
 struct SourceBadge: View {
     var source: Source; var ms: Int? = nil
     var body: some View {
-        let (bg, fg, label): (Color, Color, String) = switch source {
-        case .on_device: (Color(red: 0.02, green: 0.18, blue: 0.09), Color(red: 0.29, green: 0.87, blue: 0.5), "on-device")
-        case .cloud: (Color(red: 0.09, green: 0.15, blue: 0.33), Color(red: 0.58, green: 0.77, blue: 0.99), "cloud")
-        case .rules: (Color(white: 0.16), Color(white: 0.83), "no AI")
+        let (fg, label): (Color, String) = switch source {
+        case .on_device: (Color(hex: 0x4ADE80), "on-device")
+        case .cloud: (Color(hex: 0x93C5FD), "cloud")
+        case .rules: (Color(hex: 0xD4D4D8), "no AI")
         }
-        Text(label + (ms.map { " · \($0) ms" } ?? "")).font(.caption.bold()).foregroundStyle(fg).padding(.horizontal, 8).padding(.vertical, 2).background(bg, in: Capsule())
+        DotChip(text: label + (ms.map { " · \($0) ms" } ?? ""), color: fg)
     }
 }
 
@@ -27,11 +24,15 @@ struct RootView: View {
     var body: some View {
         if !store.onboarded { OnboardingView() }
         else {
-            switch screen {
-            case "sos": SosView { screen = "home" }
-            case "settings": SettingsView { screen = "home" }
-            default: HomeView(onSos: { screen = "sos" }, onSettings: { screen = "settings" })
+            Group {
+                switch screen {
+                case "sos": SosView { screen = "home" }
+                case "settings": SettingsView { screen = "home" }
+                default: HomeView(onSos: { screen = "sos" }, onSettings: { screen = "settings" })
+                }
             }
+            .transition(.opacity)
+            .animation(.easeInOut(duration: 0.2), value: screen)
         }
     }
 }
@@ -92,36 +93,30 @@ struct HomeView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text("Lifeline").font(.title2.bold())
+                    HStack(spacing: 10) {
+                        Brand()
                         Spacer()
-                        Text(store.online ? "online" : "offline").font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 2)
-                            .background(store.online ? Color.green.opacity(0.2) : Color.red.opacity(0.3), in: Capsule())
-                        Button { onSettings() } label: { Image(systemName: "gearshape") }.accessibilityLabel(t("settings"))
-                    }
+                        DotChip(text: store.online ? "online" : "offline", color: store.online ? LL.goodText : Color(hex: 0xFCA5A5))
+                        CircleIconButton(systemName: "gearshape", label: t("settings"), action: onSettings)
+                    }.padding(.vertical, 4)
+                    if let a = store.alert { alertBanner(a).transition(.move(edge: .top).combined(with: .opacity)) }
                     if let pack = store.pack, let r = risk {
                         riskCard(pack, r)
-                        if !steps.isEmpty {
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack { Text(t("guidance")).font(.headline); SourceBadge(source: stepsSource) }
-                                Text(t("offline_badge")).font(.caption).foregroundStyle(.secondary)
-                                ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
-                                    VStack(alignment: .leading) { Text("\(i + 1). \(s.1)").bold(); Text(s.2) }
-                                }
-                            }.padding().frame(maxWidth: .infinity, alignment: .leading).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
-                        }
+                        if !steps.isEmpty { guidance }
                     } else {
-                        Text(t("no_event")).font(.title3).padding().frame(maxWidth: .infinity, alignment: .leading).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                        allClear
                     }
-                    Link(t("call_emergency"), destination: URL(string: "tel:117")!)
-                    Text(t("not_replacement")).font(.caption).foregroundStyle(.secondary)
+                    Link(destination: URL(string: "tel:117")!) { Label(t("call_emergency"), systemImage: "phone.fill") }.buttonStyle(SecondaryButtonStyle())
+                    Text(t("not_replacement")).font(.caption).foregroundStyle(LL.muted).frame(maxWidth: .infinity).multilineTextAlignment(.center)
                     Spacer(minLength: 110)
-                }.padding()
+                }
+                .padding(.horizontal, 16)
+                .animation(.spring(response: 0.4, dampingFraction: 0.85), value: store.alert?.id)
             }
-            Button(action: onSos) {
-                Text(t("sos")).font(.title.weight(.black)).foregroundStyle(.white).frame(width: 96, height: 96).background(Color.red, in: Circle())
-            }.padding(24).accessibilityLabel(t("sos_title"))
+            .levelGlow(levelColor(risk?.level ?? .SAFE))
+            SosButton(label: t("sos"), a11y: t("sos_title"), action: onSos).padding(24)
         }
+        .background(LL.bg.ignoresSafeArea())
         .onAppear(perform: evaluate)
         .onReceive(timer) { _ in evaluate() }
         .onChange(of: store.pack?.version) { _, _ in evaluate() }
@@ -129,42 +124,110 @@ struct HomeView: View {
         .onChange(of: store.lang) { _, _ in lastKey = ""; evaluate() }
     }
 
-    @ViewBuilder private func riskCard(_ pack: RiskPack, _ r: RiskState) -> some View {
-        let c = levelColor[r.level]!
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(t("level_\(r.level.rawValue)")).font(.title.weight(.black)).foregroundStyle(r.level == .WATCH || r.level == .WARNING ? .black : .white)
-                    .padding(.horizontal, 14).padding(.vertical, 6).background(c, in: RoundedRectangle(cornerRadius: 10))
-                Spacer(); Text(pack.eventName).font(.caption).foregroundStyle(.secondary)
-            }
-            if let e = explain { Text(e.0).font(.title2.bold()); Text(e.1).font(.body); SourceBadge(source: e.2) }
-            if let lb = r.leaveBy, let m = r.minutesToLeave {
-                VStack {
-                    if m <= 0 { Text(t("leave_now")).font(.system(size: 40, weight: .black)) }
-                    else { Text(t("leave_by")); Text(fmtTime(lb)).font(.system(size: 52, weight: .black)); Text(fmtDur(m)) }
-                }.frame(maxWidth: .infinity).padding().background(m <= 0 ? Color.red : Color(white: 0.15), in: RoundedRectangle(cornerRadius: 14))
-            }
-            if let eta = r.etaMin { Text(eta > 0 ? "\(t("impact_in")) \(fmtDur(eta))" : t("impact_now")).foregroundStyle(.secondary) }
-            if let s = r.nearestShelter {
-                HStack(spacing: 12) {
-                    Image(systemName: "arrow.up").font(.title.bold()).foregroundStyle(.green).rotationEffect(.degrees(s.bearingDeg))
-                    VStack(alignment: .leading) {
-                        Text(t("nearest_shelter")).font(.caption).foregroundStyle(.secondary)
-                        Text(s.shelter.localizedName(store.lang)).bold()
-                        Text(String(format: "%.1f %@ · ~%d %@", s.distanceKm, t("km"), r.travelMin ?? 0, t("min")))
-                    }
-                    Spacer()
-                    Link("Go", destination: URL(string: "http://maps.apple.com/?daddr=\(s.shelter.lat),\(s.shelter.lng)&dirflg=w")!)
-                }.padding(12).background(Color(white: 0.15), in: RoundedRectangle(cornerRadius: 14))
-            }
-            if r.level != .SAFE {
+    /// Live warning from users/{uid}/alerts (official broadcast or risk escalation).
+    @ViewBuilder private func alertBanner(_ a: LiveAlert) -> some View {
+        let c = levelColor(a.level)
+        HStack(spacing: 0) {
+            Rectangle().fill(c).frame(width: 4)
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    ForEach([(Intent.evacuating, "im_leaving"), (.staying, "im_staying"), (.at_shelter, "at_shelter")], id: \.1) { i, k in
-                        Button { store.intent = i } label: { Text(t(k)).font(.footnote.bold()).frame(maxWidth: .infinity, minHeight: 52) }
-                            .buttonStyle(.borderedProminent).tint(store.intent == i ? .blue : Color(white: 0.25))
-                    }
+                    LevelPill(level: a.level, label: t("level_\(a.level.rawValue)"), small: true)
+                    Text(a.source == "broadcast" ? "Official warning" : "Risk alert").font(.footnote).foregroundStyle(LL.muted)
+                    Spacer(); Text(fmtTime(a.createdAt)).font(.footnote).monospacedDigit().foregroundStyle(LL.muted)
+                }
+                Text(a.title.replacingOccurrences(of: "\(a.level.rawValue) · ", with: "")).font(.headline)
+                Text(a.body).font(.subheadline).foregroundStyle(LL.text2)
+                HStack { Spacer(); PillButton(title: "OK") { store.dismissAlert(a.id) } }
+            }.padding(16)
+        }
+        .background(LinearGradient(colors: [c.opacity(0.22), LL.panel], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .clipShape(RoundedRectangle(cornerRadius: LL.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: LL.radius, style: .continuous).stroke(c.opacity(0.55), lineWidth: 1))
+        .shadow(color: c.opacity(0.35), radius: 22, y: 12)
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+    }
+
+    private func heroFill(_ l: Level) -> some ShapeStyle {
+        RadialGradient(colors: [levelColor(l).opacity(0.18), LL.panel], center: .topLeading, startRadius: 0, endRadius: 420)
+    }
+
+    private var allClear: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                LevelPill(level: .SAFE, label: "✓ " + t("level_SAFE"))
+                Spacer()
+                Text(store.point.map { String(format: "%.3f, %.3f", $0.lat, $0.lng) } ?? "Waiting for location…").font(.footnote).monospacedDigit().foregroundStyle(LL.muted)
+            }
+            Text(t("no_event")).font(.title2.weight(.bold)).tracking(-0.4)
+            Text("Lifeline is watching for you. You'll get a warning here, and as a notification, the moment your area is at risk.").foregroundStyle(LL.text2)
+        }
+        .card(border: levelColor(.SAFE).opacity(0.38), fill: heroFill(.SAFE))
+    }
+
+    private var guidance: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Text(t("guidance")).font(.headline); Spacer()
+                DotChip(text: t("offline_badge"), color: LL.text2, fill: LL.panel2)
+                SourceBadge(source: stepsSource)
+            }
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
+                if i > 0 { Divider().overlay(LL.line) }
+                HStack(alignment: .top, spacing: 12) {
+                    Text("\(i + 1)").font(.subheadline.weight(.bold)).foregroundStyle(LL.primary2)
+                        .frame(width: 30, height: 30).background(LL.primarySoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) { Text(s.1).font(.body.weight(.semibold)); Text(s.2).font(.subheadline).foregroundStyle(LL.text2) }
                 }
             }
-        }.padding().overlay(RoundedRectangle(cornerRadius: 14).stroke(c, lineWidth: 3))
+        }.card()
+    }
+
+    @ViewBuilder private func riskCard(_ pack: RiskPack, _ r: RiskState) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                LevelPill(level: r.level, label: t("level_\(r.level.rawValue)"))
+                Spacer(); Text(pack.eventName).font(.footnote).foregroundStyle(LL.muted)
+            }
+            if let e = explain {
+                Text(e.0).font(.title2.weight(.bold)).tracking(-0.4)
+                Text(e.1).foregroundStyle(LL.text2)
+                SourceBadge(source: e.2)
+            }
+            if let lb = r.leaveBy, let m = r.minutesToLeave {
+                VStack(spacing: 2) {
+                    if m <= 0 { Text(t("leave_now")).font(.system(size: 38, weight: .heavy)).tracking(-1) }
+                    else {
+                        Eyebrow(t("leave_by"))
+                        Text(fmtTime(lb)).font(.system(size: 56, weight: .heavy)).tracking(-2).monospacedDigit()
+                        Text(fmtDur(m)).monospacedDigit().foregroundStyle(LL.muted)
+                    }
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 18)
+                .background(m <= 0 ? LL.danger : Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: LL.radiusSm, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: LL.radiusSm, style: .continuous).stroke(m <= 0 ? .clear : LL.line, lineWidth: 1))
+            }
+            if let eta = r.etaMin { Text(eta > 0 ? "\(t("impact_in")) \(fmtDur(eta))" : t("impact_now")).foregroundStyle(LL.muted) }
+            if let s = r.nearestShelter {
+                HStack(spacing: 14) {
+                    Image(systemName: "arrow.up").font(.title2.bold()).foregroundStyle(LL.goodText).rotationEffect(.degrees(s.bearingDeg))
+                        .frame(width: 48, height: 48).background(LL.good.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Eyebrow(t("nearest_shelter"))
+                        Text(s.shelter.localizedName(store.lang)).font(.body.weight(.semibold))
+                        Text(String(format: "%.1f %@ · ~%d %@", s.distanceKm, t("km"), r.travelMin ?? 0, t("min"))).font(.subheadline).foregroundStyle(LL.text2)
+                    }
+                    Spacer()
+                    Link(destination: URL(string: "http://maps.apple.com/?daddr=\(s.shelter.lat),\(s.shelter.lng)&dirflg=w")!) {
+                        Text("Go").font(.subheadline.weight(.semibold)).foregroundStyle(LL.text).padding(.horizontal, 16).padding(.vertical, 8).background(LL.panel3, in: Capsule())
+                    }
+                }.inset()
+            }
+            if r.level != .SAFE {
+                let opts: [(Intent, String)] = [(.evacuating, "im_leaving"), (.staying, "im_staying"), (.at_shelter, "at_shelter")]
+                Segmented(options: opts.map { t($0.1) }, selected: opts.firstIndex { $0.0 == store.intent }) { store.intent = opts[$0].0 }
+            }
+        }
+        .card(border: levelColor(r.level).opacity(0.38), fill: heroFill(r.level))
+        .shadow(color: levelColor(r.level).opacity(0.3), radius: 30, y: 16)
     }
 }

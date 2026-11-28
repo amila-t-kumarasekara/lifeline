@@ -1,6 +1,7 @@
 package app.lifeline.data
 
 import android.content.Context
+import app.lifeline.core.Alert
 import app.lifeline.core.EventClock
 import app.lifeline.core.GuidanceCard
 import app.lifeline.core.Intent
@@ -16,6 +17,7 @@ import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.GeoPoint
 import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.channels.awaitClose
@@ -51,6 +53,29 @@ class Repo(private val ctx: Context, private val prefs: Prefs) {
     fun addFcmToken(token: String) {
         val u = uid ?: return
         db.collection("users").document(u).set(mapOf("fcmTokens" to FieldValue.arrayUnion(token)), SetOptions.merge())
+    }
+
+    /**
+     * Live warning inbox: a Firestore snapshot listener (persistent gRPC stream) on users/{uid}/alerts.
+     * Open app → alert within ~1 s; offline → delivered from the server as soon as the connection is back.
+     */
+    fun alerts(): Flow<List<Alert>> = callbackFlow {
+        val u = uid ?: run { trySend(emptyList()); close(); return@callbackFlow }
+        val reg = db.collection("users").document(u).collection("alerts")
+            .orderBy("createdAt", Query.Direction.DESCENDING).limit(10)
+            .addSnapshotListener { s, _ ->
+                trySend(s?.documents?.mapNotNull { d ->
+                    val level = runCatching { Level.valueOf(d.getString("level") ?: "") }.getOrNull() ?: return@mapNotNull null
+                    Alert(d.id, d.getString("source") ?: "risk", level, d.getString("title") ?: "", d.getString("body") ?: "",
+                        d.getLong("createdAt") ?: 0L, d.getLong("seenAt"))
+                } ?: emptyList())
+            }
+        awaitClose { reg.remove() }
+    }
+
+    fun markAlertSeen(id: String) {
+        val u = uid ?: return
+        db.collection("users").document(u).collection("alerts").document(id).update("seenAt", System.currentTimeMillis())
     }
 
     /** Risk pack listener; works offline from Firestore's persistent cache. Also mirrored to prefs for the worker. */

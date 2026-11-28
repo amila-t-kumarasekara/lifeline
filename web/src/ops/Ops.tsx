@@ -9,6 +9,7 @@ import { OpsMap, type MapData } from "./OpsMap";
 import { ReportDetail, type ReportRow } from "./ReportDetail";
 import { Replay } from "./Replay";
 import { Eval } from "./Eval";
+import { SendWarning } from "./SendWarning";
 import { SourceBadge } from "../ui/SourceBadge";
 import type { Source } from "../ai/hybrid";
 
@@ -24,13 +25,14 @@ export default function Ops() {
     <Routes>
       <Route path="replay" element={<Shell><Replay eventId={EVENT_ID} /></Shell>} />
       <Route path="eval" element={<Shell><Eval /></Shell>} />
+      <Route path="warn" element={<Shell><SendWarning eventId={EVENT_ID} /></Shell>} />
       <Route path="*" element={<Dashboard />} />
     </Routes>
   );
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="ops-page"><nav className="opsnav"><Link to="/ops">← Dashboard</Link><Link to="/ops/replay">Replay</Link><Link to="/ops/eval">AI eval</Link></nav>{children}</div>;
+  return <div className="ops-page"><nav className="opsnav"><Link to="/ops">← Dashboard</Link><Link to="/ops/replay">Replay</Link><Link to="/ops/warn">Send warning</Link><Link to="/ops/eval">AI eval</Link></nav>{children}</div>;
 }
 
 function Login({ denied }: { denied: boolean }) {
@@ -89,7 +91,7 @@ function Dashboard() {
         {ev && <span className={`status st-${ev.status}`}>● {ev.status.toUpperCase()}</span>}
         {toLandfall != null && <span className="clock">{toLandfall > 0 ? `T-${fmtDur(toLandfall)} to landfall` : `T+${fmtDur(-toLandfall)} since landfall`} · {fmtTime(evNow)}{ev?.clock.speed && ev.clock.speed > 1 ? ` · ×${ev.clock.speed}` : ""}{ev?.clock.paused ? " · paused" : ""}</span>}
         {!online && <span className="warn">offline — showing cached data</span>}
-        <nav><Link to="/ops/replay">Replay</Link><Link to="/ops/eval">AI eval</Link><button className="link" onClick={() => signOut(auth)}>Sign out</button></nav>
+        <nav><Link to="/ops/replay">Replay</Link><Link to="/ops/warn">Send warning</Link><Link to="/ops/eval">AI eval</Link><button className="link" onClick={() => signOut(auth)}>Sign out</button></nav>
       </header>
       <div className="kpis">
         <div><b>{counts.reports}</b><span>Reports</span></div>
@@ -122,7 +124,7 @@ function Dashboard() {
                 </li>
               );
             })}
-            {!visible.length && <li className="muted">No reports yet. Start the replay from the Replay tab.</li>}
+            {!visible.length && <li className="muted empty">No reports yet. Start the replay from the Replay tab.</li>}
           </ol>
         </section>
         {sel && <ReportDetail r={sel} onClose={() => setSelected(null)} />}

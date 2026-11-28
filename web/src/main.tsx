@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { I18nProvider, useI18n } from "./lib/i18n";
 import "./styles.css";
+import { Brand } from "./ui/Brand";
 
 const Citizen = lazy(() => import("./citizen/Citizen"));
 const Ops = lazy(() => import("./ops/Ops"));
@@ -11,16 +12,23 @@ function Landing() {
   const { t } = useI18n();
   return (
     <div className="landing">
-      <h1><span className="logo" aria-hidden>〰</span> Lifeline</h1>
-      <p className="lead">{t("tagline")}</p>
+      <header className="landing-nav">
+        <Brand />
+        <nav><Link className="btn link" to="/me">Citizen app</Link><Link className="btn link" to="/ops">Dashboard</Link></nav>
+      </header>
+      <section className="hero">
+        <span className="pill"><i /> Hybrid AI for cyclone response · Web · Android · iOS</span>
+        <h1>Warn early. Guide offline. Rescue faster.</h1>
+        <p className="lead">{t("tagline")}</p>
+        <div className="row center wrap">
+          <Link className="btn big primary" to="/me">Open the citizen app</Link>
+          <Link className="btn big" to="/ops">Coordinator dashboard</Link>
+        </div>
+      </section>
       <div className="cards3">
-        <div className="card"><h3>1 · Warn</h3><p>The cloud turns the cyclone track into a personal risk level and a <b>leave-by time</b> for your household, and downloads a risk pack to your phone.</p></div>
-        <div className="card"><h3>2 · Guide offline</h3><p>When towers fail the phone keeps checking GPS against cached danger zones. On-device AI explains and personalizes vetted guidance.</p></div>
-        <div className="card"><h3>3 · Rescue</h3><p>A panicked voice note becomes a structured SOS and a 160-char packet that leaves the moment any signal appears — data, SMS or satellite.</p></div>
-      </div>
-      <div className="row center wrap">
-        <Link className="btn big primary" to="/me">Open the citizen app</Link>
-        <Link className="btn big" to="/ops">Coordinator dashboard</Link>
+        <div className="card"><span className="num">1</span><h3>Warn</h3><p>The cloud turns the cyclone track into a personal risk level and a <b>leave-by time</b> for your household, and downloads a risk pack to your phone.</p></div>
+        <div className="card"><span className="num">2</span><h3>Guide offline</h3><p>When towers fail the phone keeps checking GPS against cached danger zones. On-device AI explains and personalizes vetted guidance.</p></div>
+        <div className="card"><span className="num">3</span><h3>Rescue</h3><p>A panicked voice note becomes a structured SOS and a 160-char packet that leaves the moment any signal appears — data, SMS or satellite.</p></div>
       </div>
       <section className="card judge">
         <h3>For judges</h3>

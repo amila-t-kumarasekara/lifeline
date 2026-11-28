@@ -60,7 +60,11 @@ class LocationWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         }
 
         @SuppressLint("MissingPermission")
-        fun notifyLevel(ctx: Context, level: String, title: String, body: String) {
+        /** One notification per kind (risk / broadcast), so FCM, the live listener and the local engine replace each other. */
+        const val ID_RISK = 1001
+        const val ID_BROADCAST = 1002
+
+        fun notifyLevel(ctx: Context, level: String, title: String, body: String, id: Int = ID_RISK) {
             if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
                 android.os.Build.VERSION.SDK_INT >= 33) return
             val pi = PendingIntent.getActivity(ctx, 0, android.content.Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -70,7 +74,7 @@ class LocationWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setContentIntent(pi).setAutoCancel(true).build()
-            NotificationManagerCompat.from(ctx).notify(1001, n)
+            NotificationManagerCompat.from(ctx).notify(id, n)
         }
     }
 }

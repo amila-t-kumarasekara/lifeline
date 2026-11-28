@@ -8,20 +8,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
@@ -37,7 +31,7 @@ class MainActivity : ComponentActivity() {
             add(Manifest.permission.RECORD_AUDIO)
             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
         }.toTypedArray())
-        setContent { LifelineTheme { Surface(Modifier.fillMaxSize()) { Root(vm) { perms.launch(arrayOf(Manifest.permission.RECEIVE_SMS)) } } } }
+        setContent { LifelineTheme { Surface(Modifier.fillMaxSize(), color = LL.Bg) { Root(vm) { perms.launch(arrayOf(Manifest.permission.RECEIVE_SMS)) } } } }
     }
 }
 
@@ -51,16 +45,4 @@ fun Root(vm: AppViewModel, requestSms: () -> Unit) {
         screen == "settings" -> SettingsScreen(ui, vm, requestSms) { screen = "home" }
         else -> HomeScreen(ui, vm, onSos = { screen = "sos" }, onSettings = { screen = "settings" })
     }
-}
-
-// High contrast, dark by default during events (battery + night).
-val SafeC = Color(0xFF16A34A); val WatchC = Color(0xFFEAB308); val WarningC = Color(0xFFF97316); val DangerC = Color(0xFFDC2626)
-
-@Composable
-fun LifelineTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme() || true
-    val scheme = if (dark) darkColorScheme(primary = Color(0xFF3B82F6), error = DangerC, background = Color(0xFF0B1220), surface = Color(0xFF0B1220), surfaceVariant = Color(0xFF18233B))
-    else lightColorScheme(primary = Color(0xFF2563EB), error = DangerC)
-    val remembered = remember { scheme }
-    MaterialTheme(colorScheme = remembered, content = content)
 }

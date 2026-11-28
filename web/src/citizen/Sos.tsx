@@ -128,7 +128,7 @@ export function Sos({ profile, point, pack, risk, onBack }: Props) {
 
   return (
     <div className="citizen sos">
-      <header className="cbar"><button className="link" onClick={onBack}>←</button><b>{t("sos_title")}</b><a className="btn danger" href="tel:117">117</a></header>
+      <header className="cbar"><button className="link" onClick={onBack} aria-label="back">←</button><b>{t("sos_title")}</b><a className="btn danger" href="tel:117">117</a></header>
 
       {stage === "input" && (
         <section className="card">
@@ -192,7 +192,7 @@ function Sent({ reportId, packet, pack, onBack, copied, setCopied }: { reportId:
 
   return (
     <div className="citizen sos">
-      <header className="cbar"><button className="link" onClick={onBack}>←</button><b>{t("sos")}</b><a className="btn danger" href="tel:117">117</a></header>
+      <header className="cbar"><button className="link" onClick={onBack} aria-label="back">←</button><b>{t("sos")}</b><a className="btn danger" href="tel:117">117</a></header>
       <section className="card">
         <ul className="channels">
           <li className={delivered ? "ok" : "wait"}>{t("channel_data")}: {delivered ? `✓ ${t("delivered")}` : `⏳ ${t("queued")}`}</li>
