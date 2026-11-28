@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -5,6 +7,16 @@ plugins {
 // google-services.json is per-developer (gitignored). Without it the app runs against
 // the emulator suite / placeholder options from gradle.properties.
 if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
+val localProps = Properties()
+rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { localProps.load(it) }
+fun lifelineString(name: String, default: String): String {
+    val fromLocal = localProps.getProperty(name)?.trim()
+    if (!fromLocal.isNullOrEmpty()) return fromLocal
+    val fromGradle = findProperty(name)?.toString()?.trim()
+    if (!fromGradle.isNullOrEmpty()) return fromGradle
+    return default
+}
 
 android {
     namespace = "app.lifeline"
@@ -16,9 +28,9 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0-hackathon"
-        buildConfigField("String", "PROJECT_ID", "\"${project.findProperty("lifeline.projectId")}\"")
-        buildConfigField("boolean", "USE_EMULATORS", "${project.findProperty("lifeline.useEmulators")}")
-        buildConfigField("String", "EMULATOR_HOST", "\"${project.findProperty("lifeline.emulatorHost")}\"")
+        buildConfigField("String", "PROJECT_ID", "\"${lifelineString("lifeline.projectId", "lifeline-hybrid")}\"")
+        buildConfigField("boolean", "USE_EMULATORS", "${findProperty("lifeline.useEmulators") ?: false}")
+        buildConfigField("String", "EMULATOR_HOST", "\"${lifelineString("lifeline.emulatorHost", "10.0.2.2")}\"")
         buildConfigField("boolean", "HAS_GOOGLE_SERVICES", "${file("google-services.json").exists()}")
     }
 

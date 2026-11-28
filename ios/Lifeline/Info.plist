@@ -15,5 +15,7 @@
 	</dict>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<true/>
+	<key>LIFELINE_EMULATOR_HOST</key>
+	<string>192.168.1.184</string>
 </dict>
 </plist>

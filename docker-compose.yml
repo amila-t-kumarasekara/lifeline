@@ -1,0 +1,79 @@
+# Lifeline local stack: Firebase emulators + one-shot seed + Vite web app.
+#
+#   docker compose up --build
+#
+# Open:
+#   Web app:        http://localhost:5173
+#   Emulator UI:    http://localhost:4000
+#   Demo sign-in:   judge@lifeline.demo / lifeline-judge-2026  (/ops)
+#
+# Optional: copy web/.env.example → web/.env and root .env.example → .env for GEMINI_API_KEY / custom demo users.
+
+services:
+  firebase:
+    build: .
+    command:
+      - firebase
+      - emulators:start
+      - --only
+      - auth,firestore,functions
+      - --project
+      - lifeline-hybrid
+    ports:
+      - "4000:4000" # Emulator UI
+      - "8080:8080" # Firestore
+      - "9099:9099" # Auth
+      - "5001:5001" # Functions
+    environment:
+      GCLOUD_PROJECT: lifeline-hybrid
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LIFELINE_VERTEX_IN_EMULATOR: ${LIFELINE_VERTEX_IN_EMULATOR:-false}
+      CLOUD_MODEL: ${CLOUD_MODEL:-gemini-3.5-flash-lite}
+      SITREP_MODEL: ${SITREP_MODEL:-gemini-3.5-flash}
+      VERTEX_LOCATION: ${VERTEX_LOCATION:-global}
+      SOS_RATE_LIMIT_PER_10MIN: ${SOS_RATE_LIMIT_PER_10MIN:-5}
+    env_file:
+      - path: functions/.env.local
+        required: false
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:4000/"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  seed:
+    build: .
+    depends_on:
+      firebase:
+        condition: service_healthy
+    restart: "no"
+    command: ["npm", "run", "seed", "-w", "scripts"]
+    environment:
+      # Service hostnames (not 127.0.0.1); npm run seed:emu hardcodes localhost.
+      FIRESTORE_EMULATOR_HOST: firebase:8080
+      FIREBASE_AUTH_EMULATOR_HOST: firebase:9099
+      GCLOUD_PROJECT: lifeline-hybrid
+      COORD_EMAIL: ${COORD_EMAIL:-judge@lifeline.demo}
+      COORD_PASSWORD: ${COORD_PASSWORD:-lifeline-judge-2026}
+      GATEWAY_EMAIL: ${GATEWAY_EMAIL:-gateway@lifeline.demo}
+      GATEWAY_PASSWORD: ${GATEWAY_PASSWORD:-lifeline-gateway-2026}
+      COORD_SMS_NUMBER: ${COORD_SMS_NUMBER:-+94770000000}
+
+  web:
+    build: .
+    depends_on:
+      firebase:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    command: ["npm", "run", "dev", "-w", "web", "--", "--host", "0.0.0.0", "--port", "5173"]
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_USE_EMULATORS: "true"
+      VITE_FB_PROJECT_ID: lifeline-hybrid
+      VITE_FUNCTIONS_REGION: asia-south1
+    env_file:
+      - path: web/.env
+        required: false
