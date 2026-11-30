@@ -31,13 +31,13 @@ export const replayTick = onSchedule({ schedule: "every 1 minutes", secrets, tim
 });
 
 /** Replay controls for /ops/replay. */
-export const advanceReplay = onCall({ secrets, enforceAppCheck, timeoutSeconds: 300 }, async (req) => {
+export const advanceReplay = onCall({ secrets, enforceAppCheck, invoker: "public", timeoutSeconds: 300 }, async (req) => {
   requireCoordinator(req);
   return control(req.data as ReplayAction);
 });
 
 /** Coordinator "Send warning": realtime alert + FCM to everyone, or to users inside a radius. */
-export const sendWarning = onCall({ secrets, enforceAppCheck, timeoutSeconds: 300 }, async (req) => {
+export const sendWarning = onCall({ secrets, enforceAppCheck, invoker: "public", timeoutSeconds: 300 }, async (req) => {
   requireCoordinator(req);
   let input;
   try { input = validateWarning(req.data); } catch (e) { throw new HttpsError("invalid-argument", String((e as Error).message)); }
@@ -45,7 +45,7 @@ export const sendWarning = onCall({ secrets, enforceAppCheck, timeoutSeconds: 30
 });
 
 /** Manual recompute (also used by track edits in live mode). */
-export const recomputeRisk = onCall({ secrets, enforceAppCheck, timeoutSeconds: 300 }, async (req) => {
+export const recomputeRisk = onCall({ secrets, enforceAppCheck, invoker: "public", timeoutSeconds: 300 }, async (req) => {
   requireCoordinator(req);
   return recompute(String(req.data?.eventId));
 });
@@ -76,7 +76,7 @@ export const generateSitrep = onSchedule({ schedule: "every 15 minutes", secrets
   for (const ev of await activeEvents()) if (ev.status !== "watch") await genSitrep(ev.id);
 });
 
-export const generateSitrepNow = onCall({ secrets, enforceAppCheck, timeoutSeconds: 120 }, async (req) => {
+export const generateSitrepNow = onCall({ secrets, enforceAppCheck, invoker: "public", timeoutSeconds: 120 }, async (req) => {
   requireCoordinator(req);
   return { text: await genSitrep(String(req.data?.eventId)) };
 });
@@ -105,7 +105,7 @@ export const onUserWritten = onDocumentWritten({ document: "users/{uid}", secret
  * Sets coordinator / gateway claims. Allowed for existing coordinators, or for anyone
  * when no coordinator exists yet and the caller presents BOOTSTRAP_SECRET (first-time setup).
  */
-export const setRoles = onCall({ enforceAppCheck }, async (req) => {
+export const setRoles = onCall({ enforceAppCheck, invoker: "public" }, async (req) => {
   const { uid, email, coordinator, gateway, bootstrap } = req.data ?? {};
   const isCoord = !!req.auth?.token?.coordinator;
   const bootOk = bootstrap && process.env.BOOTSTRAP_SECRET && bootstrap === process.env.BOOTSTRAP_SECRET;

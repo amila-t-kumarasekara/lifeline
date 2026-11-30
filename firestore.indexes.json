@@ -1,5 +1,13 @@
 {
   "indexes": [
+    {
+      "collectionGroup": "reports",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "uid", "order": "ASCENDING" },
+        { "fieldPath": "deviceCreatedAt", "order": "ASCENDING" }
+      ]
+    },
     { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [
       { "fieldPath": "eventId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "urgency", "order": "DESCENDING" } ] },
     { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [
