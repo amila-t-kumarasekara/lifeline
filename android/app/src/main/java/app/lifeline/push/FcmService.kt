@@ -11,11 +11,13 @@ class FcmService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val n = message.notification ?: return
-        val level = message.data["level"] ?: ""
-        // Foreground only (background notification payloads are shown by the system). Same id as the live
-        // listener uses, so if both fire the user sees one notification.
-        val id = if (message.data["type"] == "broadcast") LocationWorker.ID_BROADCAST else LocationWorker.ID_RISK
-        LocationWorker.notifyLevel(this, "", n.title ?: "Lifeline", n.body ?: "", id)
+        // Data-only messages reach here in foreground AND background. Same id and title format as the live
+        // listener (AppViewModel.onAlerts), so if both fire the second replaces the first: one notification.
+        val d = message.data
+        val title = d["title"] ?: message.notification?.title ?: return
+        val body = d["body"] ?: message.notification?.body ?: ""
+        val broadcast = d["type"] == "broadcast"
+        val level = if (broadcast) (d["level"] ?: "") else "" // risk titles already start with the level
+        LocationWorker.notifyLevel(this, level, title, body, if (broadcast) LocationWorker.ID_BROADCAST else LocationWorker.ID_RISK)
     }
 }

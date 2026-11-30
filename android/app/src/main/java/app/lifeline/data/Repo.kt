@@ -13,6 +13,7 @@ import app.lifeline.core.PackZone
 import app.lifeline.core.RiskPack
 import app.lifeline.core.SosFields
 import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.GeoPoint
@@ -34,7 +35,13 @@ class Repo(private val ctx: Context, private val prefs: Prefs) {
     val uid: String? get() = Firebase.auth.currentUser?.uid
 
     suspend fun ensureSignedIn(): String {
-        Firebase.auth.currentUser?.let { return it.uid }
+        Firebase.auth.currentUser?.let { u ->
+            // A user cached from another backend (e.g. a restarted emulator) can't refresh its token, which silently
+            // stalls every Firestore read/write. Only drop it when the server says it's gone, never when offline.
+            try { u.getIdToken(true).await(); return u.uid }
+            catch (e: FirebaseAuthInvalidUserException) { Firebase.auth.signOut() }
+            catch (e: Exception) { return u.uid }
+        }
         return Firebase.auth.signInAnonymously().await().user!!.uid
     }
 

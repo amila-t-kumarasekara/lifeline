@@ -7,9 +7,12 @@ firebase.initializeApp(params);
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
+  // Data-only message: this worker is the only thing that shows it (same tag as the page's live-alert notification).
+  const d = payload.data || {};
   const n = payload.notification || {};
-  self.registration.showNotification(n.title || "Lifeline", {
-    body: n.body || "",
+  const title = d.type === "broadcast" && d.level ? `${d.level} · ${d.title || n.title || ""}` : (d.title || n.title || "Lifeline");
+  self.registration.showNotification(title, {
+    body: d.body || n.body || "",
     icon: "/icon.svg",
     tag: (payload.data && payload.data.type) || "risk",
     requireInteraction: payload.data && payload.data.level === "DANGER",

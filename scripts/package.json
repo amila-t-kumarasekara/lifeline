@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "seed": "tsx seed.ts",
-    "seed:emu": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=lifeline-hybrid tsx seed.ts",
+    "seed:emu": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=${LIFELINE_PROJECT:-lifeline-hybrid} tsx seed.ts",
     "rc": "tsx publish-remote-config.ts",
     "eval": "tsx run-eval.ts",
-    "e2e": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 GCLOUD_PROJECT=lifeline-hybrid tsx e2e-emulator.ts"
+    "e2e": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 GCLOUD_PROJECT=${LIFELINE_PROJECT:-lifeline-hybrid} tsx e2e-emulator.ts"
   },
   "dependencies": {
     "firebase-admin": "^14.5.0",

@@ -97,11 +97,18 @@ final class Store: NSObject, ObservableObject, CLLocationManagerDelegate {
         Task {
             // A user cached in the keychain from another backend (e.g. an emulator restarted or reached at a
             // different host) can't refresh its token, which silently stalls every Firestore read/write.
-            if let u = Auth.auth().currentUser, (try? await u.getIDTokenResult(forcingRefresh: true)) == nil {
-                try? Auth.auth().signOut()
+            // Only drop it when the server says the user is gone, never on a network error (offline users keep their uid).
+            if let u = Auth.auth().currentUser {
+                do { _ = try await u.getIDTokenResult(forcingRefresh: true) }
+                catch let e as NSError where e.domain == AuthErrorDomain
+                    && [AuthErrorCode.userNotFound.rawValue, AuthErrorCode.userTokenExpired.rawValue,
+                        AuthErrorCode.invalidUserToken.rawValue, AuthErrorCode.userDisabled.rawValue].contains(e.code) {
+                    try? Auth.auth().signOut()
+                } catch { /* offline or transient: keep the cached user */ }
             }
             if Auth.auth().currentUser == nil { _ = try? await Auth.auth().signInAnonymously() }
-            if let token = try? await Messaging.messaging().token() { addFcmToken(token) }
+            // Push token in parallel: a slow or unavailable FCM/APNs must never delay the profile sync, alerts or risk pack.
+            Task { if let token = try? await Messaging.messaging().token() { self.addFcmToken(token) } }
             syncProfile()
             listenPack()
             listenAlerts()

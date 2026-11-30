@@ -2,8 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
-    function isCoord()  { return signedIn() && request.auth.token.coordinator == true; }
-    function isGateway(){ return signedIn() && request.auth.token.gateway == true; }
+    function isCoord()  { return signedIn() && request.auth.token.get('coordinator', false) == true; }
+    function isGateway(){ return signedIn() && request.auth.token.get('gateway', false) == true; }
     function isSelf(uid){ return signedIn() && request.auth.uid == uid; }
 
     // Events, track, zones: written only by Cloud Functions (Admin SDK bypasses rules).
@@ -44,7 +44,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['eventId','uid','source','raw','fields',
              'point','geohash','accuracyM','deviceCreatedAt','ai','status'])
         && request.resource.data.source in ['app','manual'];
-      allow read: if isCoord() || (signedIn() && resource.data.uid == request.auth.uid);
+      // resource == null: the sender's delivery listener can reach the server before its own write does;
+      // denying that read kills the listener and the SOS screen would show "Queued" forever.
+      allow read: if isCoord() || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
       allow update: if isCoord();
     }
 

@@ -18,4 +18,4 @@ ios
 .env.local
 functions/.env.local
 web/.env
-.DS_Store
+.DS_Storesecrets

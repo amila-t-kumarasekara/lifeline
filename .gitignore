@@ -19,3 +19,6 @@ ios/build/
 ios/**/xcuserdata/
 ios/**/GoogleService-Info.plist
 ios/DerivedData/
+
+# Service-account keys (never commit)
+secrets/

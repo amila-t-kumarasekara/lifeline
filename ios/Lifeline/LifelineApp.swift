@@ -25,9 +25,24 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             o.projectID = "lifeline-hybrid"; o.apiKey = "AIzaSyDemoKeyForLocalEmulatorOnly000000"
             FirebaseApp.configure(options: o)
         }
-        if ProcessInfo.processInfo.environment["USE_EMULATORS"] == "1" || Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") == nil {
+        // Debug builds use the local Emulator Suite even when GoogleService-Info.plist is present (the plist then only
+        // supplies real FCM/APNs identity); set USE_EMULATORS=0 in the scheme to hit the real backend from a debug build.
+        let env = ProcessInfo.processInfo.environment["USE_EMULATORS"]
+        let hasPlist = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil
+        #if DEBUG
+        let useEmulators = env != "0"
+        #else
+        let useEmulators = env == "1" || !hasPlist
+        #endif
+        if useEmulators {
+            // The simulator shares the Mac's network, so localhost always works (a LAN IP goes stale when Wi-Fi changes).
+            // A physical device needs the Mac's LAN IP from Info.plist (LIFELINE_EMULATOR_HOST).
+            #if targetEnvironment(simulator)
+            let host = "127.0.0.1"
+            #else
             let host = (Bundle.main.object(forInfoDictionaryKey: "LIFELINE_EMULATOR_HOST") as? String)?
                 .trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? "127.0.0.1"
+            #endif
             Auth.auth().useEmulator(withHost: host, port: 9099)
             let s = Firestore.firestore().settings
             s.host = "\(host):8080"; s.isSSLEnabled = false

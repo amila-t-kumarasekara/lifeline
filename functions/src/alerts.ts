@@ -47,19 +47,22 @@ async function pushFcm(r: Recipient, a: AlertPayload, alertId: string) {
   if (isEmulator() && process.env.FCM_IN_EMULATOR !== "true") return;
   const urgent = LEVEL_ORDER[a.level] >= LEVEL_ORDER.WARNING;
   try {
+    // Android and web get DATA-ONLY messages: the app's own handler (FcmService / service worker) always runs and
+    // posts with the same id/tag as the live listener, so a backgrounded-but-alive app shows ONE notification.
+    // (A top-level `notification` would be auto-shown by the OS alongside the live listener's.) APNs needs an alert.
     const res = await messaging().sendEachForMulticast({
       tokens: r.fcmTokens,
-      notification: { title: a.title, body: a.body },
       data: {
         type: a.source, alertId, level: a.level, eventId: a.eventId ?? "",
         leaveBy: String(a.leaveBy ?? ""), broadcastId: a.broadcastId ?? "",
+        title: a.title, body: a.body,
       },
-      android: { priority: "high", notification: { channelId: "risk_alerts", tag: a.source, priority: LEVEL_ORDER[a.level] >= 3 ? "max" : "high" } },
+      android: { priority: "high", ttl: 6 * 3600_000 },
       apns: {
         headers: { "apns-priority": "10", "apns-collapse-id": a.source },
-        payload: { aps: { sound: "default", "interruption-level": a.level === "DANGER" ? "time-sensitive" : "active" } },
+        payload: { aps: { alert: { title: a.title, body: a.body }, sound: "default", "interruption-level": a.level === "DANGER" ? "time-sensitive" : "active" } },
       },
-      webpush: { headers: { Urgency: urgent ? "high" : "normal" }, notification: { tag: a.source, requireInteraction: a.level === "DANGER" } },
+      webpush: { headers: { Urgency: urgent ? "high" : "normal", TTL: String(6 * 3600) } },
     });
     const bad = res.responses.map((x, i) => (x.success ? null : r.fcmTokens[i])).filter((t): t is string => !!t);
     if (bad.length) await db.doc(`users/${r.uid}`).update({ fcmTokens: r.fcmTokens.filter((t) => !bad.includes(t)) });

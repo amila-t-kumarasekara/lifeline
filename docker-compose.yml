@@ -21,14 +21,21 @@ services:
       - |
         printf 'CLOUD_MODEL=%s\nSITREP_MODEL=%s\nVERTEX_LOCATION=%s\nSOS_RATE_LIMIT_PER_10MIN=%s\n' \
           "$$CLOUD_MODEL" "$$SITREP_MODEL" "$$VERTEX_LOCATION" "$$SOS_RATE_LIMIT_PER_10MIN" > functions/.env.local
-        exec firebase emulators:start --only auth,firestore,functions --project lifeline-hybrid --non-interactive
+        exec firebase emulators:start --only auth,firestore,functions --project "$$LIFELINE_PROJECT" --non-interactive
     ports:
       - "4000:4000" # Emulator UI
       - "8080:8080" # Firestore
       - "9099:9099" # Auth
       - "5001:5001" # Functions
+    # Real FCM push from the emulator (optional): put a service-account key in secrets/ and set
+    # FCM_IN_EMULATOR=true + GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/<key>.json in .env.
+    # LIFELINE_PROJECT must then be that real project's ID so device push tokens match.
+    volumes:
+      - ./secrets:/app/secrets:ro
     environment:
-      GCLOUD_PROJECT: lifeline-hybrid
+      LIFELINE_PROJECT: ${LIFELINE_PROJECT:-lifeline-hybrid}
+      GCLOUD_PROJECT: ${LIFELINE_PROJECT:-lifeline-hybrid}
+      FCM_IN_EMULATOR: ${FCM_IN_EMULATOR:-false}
       LIFELINE_VERTEX_IN_EMULATOR: ${LIFELINE_VERTEX_IN_EMULATOR:-false}
       CLOUD_MODEL: ${CLOUD_MODEL:-gemini-3.5-flash-lite}
       SITREP_MODEL: ${SITREP_MODEL:-gemini-3.5-flash}
@@ -58,7 +65,7 @@ services:
       # Service hostnames (not 127.0.0.1); npm run seed:emu hardcodes localhost.
       FIRESTORE_EMULATOR_HOST: firebase:8080
       FIREBASE_AUTH_EMULATOR_HOST: firebase:9099
-      GCLOUD_PROJECT: lifeline-hybrid
+      GCLOUD_PROJECT: ${LIFELINE_PROJECT:-lifeline-hybrid}
       COORD_EMAIL: ${COORD_EMAIL:-judge@lifeline.demo}
       COORD_PASSWORD: ${COORD_PASSWORD:-lifeline-judge-2026}
       GATEWAY_EMAIL: ${GATEWAY_EMAIL:-gateway@lifeline.demo}
@@ -77,7 +84,7 @@ services:
       - "5173:5173"
     environment:
       VITE_USE_EMULATORS: "true"
-      VITE_FB_PROJECT_ID: lifeline-hybrid
+      VITE_FB_PROJECT_ID: ${LIFELINE_PROJECT:-lifeline-hybrid}
       VITE_FUNCTIONS_REGION: asia-south1
     env_file:
       - path: web/.env

@@ -38,6 +38,7 @@ import com.google.firebase.messaging.messaging
 import com.google.firebase.remoteconfig.remoteConfig
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -109,7 +110,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             runCatching { repo.ensureSignedIn() }
-            runCatching { repo.addFcmToken(Firebase.messaging.token.await()) }
+            // Push token in parallel: a slow or unavailable FCM must never delay the profile sync, alerts or risk pack.
+            launch { runCatching { withTimeout(60_000) { repo.addFcmToken(Firebase.messaging.token.await()) } } }
             repo.syncProfile(_ui.value.demoPoint ?: prefs.lastPoint)
             launch { repo.alerts().collect(::onAlerts) }
             repo.riskPack().collect { p -> _ui.update { it.copy(pack = p) }; reevaluate() }
