@@ -22,3 +22,5 @@ ios/DerivedData/
 
 # Service-account keys (never commit)
 secrets/
+
+.firebase

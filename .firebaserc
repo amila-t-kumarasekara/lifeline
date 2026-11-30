@@ -1,1 +1,8 @@
-{ "projects": { "default": "lifeline-hybrid" } }
+{
+  "projects": {
+    "default": "lifeline-c16e6",
+    "staging": "lifeline-c16e6"
+  },
+  "targets": {},
+  "etags": {}
+}
