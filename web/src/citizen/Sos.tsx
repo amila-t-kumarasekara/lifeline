@@ -164,7 +164,7 @@ export function Sos({ profile, point, pack, risk, onBack }: Props) {
           <Question label={t("q_injured")}>
             {[0, 1, 2, 3].map((n) => <Chip key={n} on={fields.injured === n} onClick={() => setField("injured", n)}>{n === 0 ? t("none") : n}</Chip>)}
           </Question>
-          <div className="row">
+          <div className="counters">
             <Counter label={t("children")} v={fields.children ?? 0} set={(v) => setField("children", v)} />
             <Counter label={t("elderly")} v={fields.elderly ?? 0} set={(v) => setField("elderly", v)} />
             <Counter label={t("mobility")} v={fields.mobilityImpaired ?? 0} set={(v) => setField("mobilityImpaired", v)} />

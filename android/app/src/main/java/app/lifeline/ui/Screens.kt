@@ -209,8 +209,9 @@ fun HomeScreen(ui: UiState, vm: AppViewModel, onSos: () -> Unit, onSettings: () 
     val ctx = LocalContext.current
     val level = ui.risk?.level ?: Level.SAFE
     val glow by animateColorAsState(levelColor(level), label = "glow")
-    Box(Modifier.fillMaxSize().levelGlow(glow)) {
-        Page {
+    Column(Modifier.fillMaxSize().levelGlow(glow)) {
+        // The dock owns the bottom inset, so the page above it stops at the dock instead of running under it.
+        Page(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) {
             TopBar {
                 DotChip(if (ui.online) "online" else "offline", if (ui.online) LL.GoodText else Color(0xFFFCA5A5))
                 Box(Modifier.size(40.dp).clip(CircleShape).background(LL.Panel2).clickable(role = Role.Button, onClickLabel = t("settings"), onClick = onSettings), contentAlignment = Alignment.Center) { Text("⚙", fontSize = 18.sp) }
@@ -292,9 +293,9 @@ fun HomeScreen(ui: UiState, vm: AppViewModel, onSos: () -> Unit, onSettings: () 
             }
             SecondaryButton("📞 " + t("call_emergency")) { ctx.startActivity(AIntent(AIntent.ACTION_DIAL, Uri.parse("tel:117"))) }
             Text(t("not_replacement"), fontSize = 12.sp, color = LL.Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(110.dp))
+            Spacer(Modifier.height(8.dp))
         }
-        SosButton(t("sos"), t("sos_title"), Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(12.dp), onSos)
+        SosDock(t("sos"), t("sos_title"), onSos)
     }
 }
 

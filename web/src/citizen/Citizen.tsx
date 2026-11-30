@@ -200,7 +200,11 @@ export default function Citizen() {
         </section>
       )}
 
-      <button className="sos-fab" onClick={() => setView("sos")} aria-label={t("sos_title")}>{t("sos")}</button>
+      {/* Docked below the content (not floating over it), so SOS never covers "Leave now" or the shelter card. */}
+      <div className="sos-dock">
+        <button className="sos-dock-label" onClick={() => setView("sos")} tabIndex={-1} aria-hidden="true">{t("sos_title")}</button>
+        <button className="sos-fab" onClick={() => setView("sos")} aria-label={t("sos_title")}>{t("sos")}</button>
+      </div>
 
       <footer className="cfoot">
         <a className="btn" href="tel:117">📞 {t("call_emergency")}</a>

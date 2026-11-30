@@ -149,7 +149,9 @@ button:disabled { opacity: .45; cursor: default; }
 .stepper { display: grid; grid-template-columns: 1fr 48px 44px 48px; align-items: center; gap: 6px; padding: 12px 16px; font-size: 1.02rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 8px; }
 .stepper button { font-size: 1.3rem; padding: 0; min-height: 44px; border-radius: 12px; background: var(--panel2); border-color: var(--line); }
 .stepper output { text-align: center; font-weight: 750; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
-.stepper.sm { grid-template-columns: 1fr 34px 28px 34px; font-size: .85rem; padding: 8px 10px; margin: 0; flex: 1; min-width: 150px; }
+/* Quick-form counters stack full-width: three side by side clipped the "+" buttons on narrow cards. */
+.counters { display: grid; gap: 8px; margin: 4px 0 14px; }
+.stepper.sm { grid-template-columns: 1fr 40px 36px 40px; font-size: .95rem; padding: 8px 10px 8px 14px; margin: 0; }
 .stepper.sm button { min-height: 34px; font-size: 1rem; border-radius: 10px; }
 .onboard section > .big.primary { margin-top: 18px; }
 
@@ -202,7 +204,12 @@ button:disabled { opacity: .45; cursor: default; }
 .guidance li b { display: block; font-weight: 650; }
 .guidance li span { color: var(--text-2); font-size: .95rem; }
 
-.sos-fab { position: fixed; right: max(20px, calc(50% - 260px)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 84px; height: 84px; border-radius: 50%; z-index: 10;
+/* Opaque bottom dock: content scrolls *behind* the bar (like a tab bar) instead of a floating button drawing over it. */
+.sos-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px max(24px, calc(50% - 256px)) calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.sos-dock-label { background: none; border: none; padding: 8px 0; min-height: 0; font-weight: 650; font-size: 1.05rem; color: var(--text); box-shadow: none; }
+.sos-dock-label:hover:not(:disabled) { background: none; }
+.sos-fab { position: relative; flex: none; width: 76px; height: 76px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ff6b6b, #dc2626 70%); color: #fff; font-weight: 850; font-size: 1.35rem; letter-spacing: .04em; border: none;
   box-shadow: 0 14px 36px -8px rgba(239, 68, 68, .8), 0 0 0 6px rgba(239, 68, 68, .14); }
 .sos-fab::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(239, 68, 68, .6); animation: halo 2.2s var(--ease) infinite; pointer-events: none; }

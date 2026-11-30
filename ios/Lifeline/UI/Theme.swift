@@ -276,6 +276,25 @@ struct SosButton: View {
     }
 }
 
+/// Bottom dock holding the SOS button. It sits below the scroll view (not floating over it), so the button
+/// never covers "Leave now", the shelter card or any other content, and SOS is always reachable.
+struct SosDock: View {
+    var label: String; var a11y: String; var action: () -> Void
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(LL.line).frame(height: 1)
+            HStack {
+                Button(action: action) { Text(a11y).font(.system(size: 17, weight: .semibold)).foregroundStyle(LL.text) }
+                    .buttonStyle(.plain).accessibilityHidden(true)
+                Spacer()
+                SosButton(label: label, a11y: a11y, action: action)
+            }
+            .padding(.leading, 20).padding(.trailing, 18).padding(.vertical, 12)
+        }
+        .background(LL.bg.ignoresSafeArea(edges: .bottom))
+    }
+}
+
 /// Answer chip (SOS confirm).
 struct AnswerChip: View {
     var label: String; var icon: String? = nil; var on: Bool; var action: () -> Void

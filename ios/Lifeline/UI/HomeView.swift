@@ -90,7 +90,7 @@ struct HomeView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
+        VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 10) {
@@ -108,13 +108,13 @@ struct HomeView: View {
                     }
                     Link(destination: URL(string: "tel:117")!) { Label(t("call_emergency"), systemImage: "phone.fill") }.buttonStyle(SecondaryButtonStyle())
                     Text(t("not_replacement")).font(.caption).foregroundStyle(LL.muted).frame(maxWidth: .infinity).multilineTextAlignment(.center)
-                    Spacer(minLength: 110)
+                    Spacer(minLength: 8)
                 }
                 .padding(.horizontal, 16)
                 .animation(.spring(response: 0.4, dampingFraction: 0.85), value: store.alert?.id)
             }
             .levelGlow(levelColor(risk?.level ?? .SAFE))
-            SosButton(label: t("sos"), a11y: t("sos_title"), action: onSos).padding(24)
+            SosDock(label: t("sos"), a11y: t("sos_title"), action: onSos)
         }
         .background(LL.bg.ignoresSafeArea())
         .onAppear(perform: evaluate)

@@ -254,6 +254,22 @@ fun SosButton(label: String, desc: String, modifier: Modifier = Modifier, onClic
     }
 }
 
+/**
+ * Bottom dock holding the SOS button. It sits *below* the scrolling page (not floating over it), so the
+ * button never covers "Leave now", the shelter card or any other content, and SOS is always reachable.
+ */
+@Composable
+fun SosDock(label: String, desc: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().background(LL.Bg)) {
+        HorizontalDivider(color = LL.Line)
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(desc, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = LL.Text,
+                modifier = Modifier.weight(1f).clickable(role = Role.Button, onClick = onClick).padding(vertical = 12.dp))
+            SosButton(label, desc, onClick = onClick)
+        }
+    }
+}
+
 /** Soft level-tinted glow behind a screen (top of page). */
 fun Modifier.levelGlow(c: Color): Modifier = drawBehind {
     drawRect(Brush.radialGradient(listOf(c.copy(alpha = .26f), Color.Transparent), center = Offset(size.width / 2, -size.width * .15f), radius = size.width * 1.1f))

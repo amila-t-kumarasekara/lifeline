@@ -41,10 +41,15 @@ class LifelineApp : Application() {
                 .setProjectId(BuildConfig.PROJECT_ID).setApplicationId("1:000000000000:android:0000000000000000")
                 .setApiKey("AIzaSyDemoKeyForLocalEmulatorOnly000000").build())
         }
-        // App Check (required): Play Integrity for release, debug provider for dev builds.
-        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
-            if (BuildConfig.DEBUG) DebugAppCheckProviderFactory.getInstance() else PlayIntegrityAppCheckProviderFactory.getInstance(),
-        )
+        // App Check: Play Integrity for release, debug provider for dev builds. Firebase AI Logic (cloud fallback)
+        // has no emulator and requires it, so install it whenever a real project is configured. Register the debug
+        // token printed in logcat in the Firebase console (App Check → Manage debug tokens): an unregistered token
+        // makes every exchange fail only after ~80 s. Skipped for the placeholder emulator-only config.
+        if (!BuildConfig.USE_EMULATORS || BuildConfig.HAS_GOOGLE_SERVICES) {
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                if (BuildConfig.DEBUG) DebugAppCheckProviderFactory.getInstance() else PlayIntegrityAppCheckProviderFactory.getInstance(),
+            )
+        }
         if (BuildConfig.USE_EMULATORS) {
             val host = BuildConfig.EMULATOR_HOST
             Firebase.auth.useEmulator(host, 9099)

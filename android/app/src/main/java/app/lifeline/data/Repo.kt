@@ -25,6 +25,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -38,9 +39,10 @@ class Repo(private val ctx: Context, private val prefs: Prefs) {
         Firebase.auth.currentUser?.let { u ->
             // A user cached from another backend (e.g. a restarted emulator) can't refresh its token, which silently
             // stalls every Firestore read/write. Only drop it when the server says it's gone, never when offline.
-            try { u.getIdToken(true).await(); return u.uid }
+            // Bounded: a slow network must never hold back the risk pack and alerts that start after this.
+            try { withTimeout(8_000) { u.getIdToken(true).await() }; return u.uid }
             catch (e: FirebaseAuthInvalidUserException) { Firebase.auth.signOut() }
-            catch (e: Exception) { return u.uid }
+            catch (e: Exception) { return u.uid } // offline, timeout or transient: keep the cached user
         }
         return Firebase.auth.signInAnonymously().await().user!!.uid
     }
